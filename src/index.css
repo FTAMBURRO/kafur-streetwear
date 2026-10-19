@@ -134,9 +134,10 @@ em { font-family: var(--serif); font-weight: 400; }
 .filter-options button.active, .filter-options button:hover, .sizes button.active, .sizes button:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .product-grid--catalogue { padding: 24px 24px 100px; row-gap: 56px; column-gap: 14px; grid-template-columns: repeat(4, 1fr); }
 .product-card--catalog { cursor: pointer; min-width: 0; }
-.product-card__media { position: relative; aspect-ratio: .82; border-radius: 14px; overflow: hidden; background: var(--image-surface); }
-.product-card__media img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.78); transition: transform .65s cubic-bezier(.2,.7,.2,1); }
-.product-card--catalog:hover .product-card__media img { transform: scale(1.03); }
+.product-card__media { position: relative; aspect-ratio: .74; border-radius: 14px; overflow: hidden; background: var(--card-bg, var(--image-surface)); }
+.product-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: var(--card-focus, 50% 30%); transform: scale(1.18); filter: saturate(1.2) contrast(1.04); transition: transform .65s cubic-bezier(.2,.7,.2,1); }
+.product-card__media::after { content: ""; position: absolute; inset: 0; background: var(--card-bg, transparent); mix-blend-mode: color; opacity: .5; pointer-events: none; }
+.product-card--catalog:hover .product-card__media img { transform: scale(1.26); }
 .card-save { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(245,242,235,.82); backdrop-filter: blur(6px); display: grid; place-items: center; cursor: pointer; color: var(--ink); transition: background .2s, color .2s; }
 .card-save:hover { background: var(--paper); }
 .card-save.is-saved { background: var(--ink); color: var(--paper); }

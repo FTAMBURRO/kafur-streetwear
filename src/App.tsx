@@ -21,6 +21,8 @@ const products = [
     price: 58000,
     color: "OFF WHITE",
     swatch: "#ece9dc",
+    cardColor: "#2f7d57",
+    cardFocus: "50% 32%",
     image: "https://images.unsplash.com/photo-1615525694019-4a674aca7783?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1559697242-a465f2578a95?auto=format&fit=crop&w=1000&q=88",
   },
@@ -31,6 +33,8 @@ const products = [
     price: 62000,
     color: "WASHED BLACK",
     swatch: "#3a3835",
+    cardColor: "#2b4cc0",
+    cardFocus: "50% 28%",
     image: "https://images.unsplash.com/photo-1661110546797-d86cc72a2765?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1518590713842-629f89f09c9f?auto=format&fit=crop&w=1000&q=88",
   },
@@ -41,6 +45,8 @@ const products = [
     price: 58000,
     color: "BONE",
     swatch: "#ded7c7",
+    cardColor: "#c23f7c",
+    cardFocus: "50% 30%",
     image: "https://images.unsplash.com/photo-1657779650831-2e2b6d5fa314?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1659522761084-79196b64abe4?auto=format&fit=crop&w=1000&q=88",
   },
@@ -51,6 +57,8 @@ const products = [
     price: 64000,
     color: "BLACK",
     swatch: "#111110",
+    cardColor: "#7a1f22",
+    cardFocus: "50% 26%",
     image: "https://images.unsplash.com/photo-1778759335271-91d85dacaf96?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1618453292507-4959ece6429e?auto=format&fit=crop&w=1000&q=88",
   },
@@ -192,7 +200,10 @@ function ProductCard({
     const shownImage = imgIndex === 0 ? product.image : product.alternate;
     return (
       <article className="product-card product-card--catalog" onClick={onSelect}>
-        <div className="product-card__media">
+        <div
+          className="product-card__media"
+          style={{ "--card-bg": product.cardColor, "--card-focus": product.cardFocus } as React.CSSProperties}
+        >
           <img src={shownImage} alt={t.product.alt.replace("{name}", name)} />
           <button
             type="button"
