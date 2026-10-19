@@ -20,6 +20,7 @@ const products = [
     name: "OBSERVATION",
     price: 58000,
     color: "OFF WHITE",
+    swatch: "#ece9dc",
     image: "https://images.unsplash.com/photo-1615525694019-4a674aca7783?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1559697242-a465f2578a95?auto=format&fit=crop&w=1000&q=88",
   },
@@ -29,6 +30,7 @@ const products = [
     name: "ALL EYES ON NOTHING",
     price: 62000,
     color: "WASHED BLACK",
+    swatch: "#3a3835",
     image: "https://images.unsplash.com/photo-1661110546797-d86cc72a2765?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1518590713842-629f89f09c9f?auto=format&fit=crop&w=1000&q=88",
   },
@@ -38,6 +40,7 @@ const products = [
     name: "AFTERIMAGE",
     price: 58000,
     color: "BONE",
+    swatch: "#ded7c7",
     image: "https://images.unsplash.com/photo-1657779650831-2e2b6d5fa314?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1659522761084-79196b64abe4?auto=format&fit=crop&w=1000&q=88",
   },
@@ -47,6 +50,7 @@ const products = [
     name: "DIVINE ERROR",
     price: 64000,
     color: "BLACK",
+    swatch: "#111110",
     image: "https://images.unsplash.com/photo-1778759335271-91d85dacaf96?auto=format&fit=crop&w=1000&q=88",
     alternate: "https://images.unsplash.com/photo-1618453292507-4959ece6429e?auto=format&fit=crop&w=1000&q=88",
   },
@@ -187,7 +191,7 @@ function ProductCard({
         </div>
         <p>{money(product.price, language)}</p>
       </div>
-      <p className="product-card__color">{color} / {t.product.cotton}</p>
+      <p className="product-card__color"><i style={{ background: product.swatch }} /> {color} / {t.product.cotton}</p>
     </article>
   );
 }
@@ -275,6 +279,10 @@ function Shop({ navigate }: { navigate: (page: Page) => void }) {
         <h1>{t.nav.shop}<br /><em>{t.shop.all}</em></h1>
         <p>DROP 001<br />{t.shop.pieces}</p>
       </div>
+      <div className="shop-story">
+        <span>{t.shop.storyLabel}</span>
+        <p>{t.shop.story}</p>
+      </div>
       <div className="shop-tools">
         <button onClick={() => setFilterOpen(!filterOpen)}>{t.shop.filters} <span>{filterOpen ? "−" : "+"}</span></button>
         <span>{t.shop.results}</span>
@@ -302,9 +310,12 @@ function ProductDetail({ addToCart }: { addToCart: (size: string) => void }) {
   const { language, t } = useLanguage();
   const [size, setSize] = useState("M");
   const [guideOpen, setGuideOpen] = useState(false);
+  const [tab, setTab] = useState<"details" | "care" | "shipping">("details");
   const product = products[0];
   const name = productName(product.id, t);
   const color = productColor(product.id, t);
+  const description = t.product.descriptionByCode[product.code] ?? "";
+  const tabContent = { details: t.product.detailsList, care: t.product.careList, shipping: t.product.shipList }[tab];
   return (
     <main className="page product-detail">
       <div className="product-gallery">
@@ -316,13 +327,23 @@ function ProductDetail({ addToCart }: { addToCart: (size: string) => void }) {
         <span>{product.code} / DROP 001</span>
         <h1>{name}</h1>
         <p className="product-info__price">{money(product.price, language)}</p>
-        <p className="product-info__description">{t.product.description}</p>
+        <p className="product-info__description">{description}</p>
         <div className="color-row"><span>{t.product.color}</span><strong><i /> {color}</strong></div>
         <div className="size-heading"><span>{t.product.size}</span><button onClick={() => setGuideOpen(!guideOpen)}>{t.product.sizeGuide} ↗</button></div>
         <div className="sizes">{["S", "M", "L", "XL"].map((item) => <button key={item} className={size === item ? "active" : ""} onClick={() => setSize(item)}>{item}</button>)}</div>
         {guideOpen && <div className="size-guide"><span>{t.product.fit}</span><p>S 54cm / M 57cm / L 60cm / XL 63cm</p></div>}
         <Button onClick={() => addToCart(size)} wide>{t.product.addToBag} — {money(product.price, language)}</Button>
-        <div className="product-notes"><p>{t.product.shippingNote}</p><p>{t.product.origin}</p></div>
+        <div className="product-tabs">
+          <div className="product-tabs__nav" role="tablist">
+            {([["details", t.product.tabDetails], ["care", t.product.tabCare], ["shipping", t.product.tabShipping]] as const).map(([key, label]) => (
+              <button key={key} role="tab" aria-selected={tab === key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}>{label}</button>
+            ))}
+          </div>
+          <ul className="product-tabs__list" role="tabpanel">
+            {tabContent.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </div>
+        <p className="product-notes__origin">{t.product.origin}</p>
       </aside>
     </main>
   );
