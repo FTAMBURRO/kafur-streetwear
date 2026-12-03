@@ -1,81 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LanguageContext, messages, useLanguage, type Language } from "./i18n";
+import { feedback } from "./feedback";
+import { money, photos, productColor, productName, products } from "./catalogue";
 import Drop001Cinematic from "./components/drop001/Drop001Cinematic";
 import KafurDepthHero from "./components/hero/KafurDepthHero";
 import LogoInterlude from "./components/hero/LogoInterlude";
+import Lookbook from "./components/lookbook/Lookbook";
+import DropWaitlist from "./components/drop002/DropWaitlist";
+import VerifyPiece from "./components/verify/VerifyPiece";
 
-type Page = "home" | "shop" | "product" | "collections" | "about" | "cart";
-type CartItem = { id: number; size: string; quantity: number };
-
-const photos = {
-  campaign: "https://images.unsplash.com/photo-1635650804060-bb009bcb2ea5?auto=format&fit=crop&w=1600&q=88",
-  about: "https://images.unsplash.com/photo-1705944910791-887c4ed535c8?auto=format&fit=crop&w=1400&q=88",
-  editorial: "https://images.unsplash.com/photo-1635650804483-2a77a8c9e728?auto=format&fit=crop&w=1400&q=88",
-};
-
-const products = [
-  {
-    id: 1,
-    code: "KFR-001",
-    name: "OBSERVATION",
-    price: 58000,
-    color: "OFF WHITE",
-    swatch: "#ece9dc",
-    cardColor: "#2f7d57",
-    cardFocus: "50% 32%",
-    image: "https://images.unsplash.com/photo-1615525694019-4a674aca7783?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1559697242-a465f2578a95?auto=format&fit=crop&w=1000&q=88",
-  },
-  {
-    id: 2,
-    code: "KFR-002",
-    name: "ALL EYES ON NOTHING",
-    price: 62000,
-    color: "WASHED BLACK",
-    swatch: "#3a3835",
-    cardColor: "#2b4cc0",
-    cardFocus: "50% 28%",
-    image: "https://images.unsplash.com/photo-1661110546797-d86cc72a2765?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1518590713842-629f89f09c9f?auto=format&fit=crop&w=1000&q=88",
-  },
-  {
-    id: 3,
-    code: "KFR-003",
-    name: "AFTERIMAGE",
-    price: 58000,
-    color: "BONE",
-    swatch: "#ded7c7",
-    cardColor: "#c23f7c",
-    cardFocus: "50% 30%",
-    image: "https://images.unsplash.com/photo-1657779650831-2e2b6d5fa314?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1659522761084-79196b64abe4?auto=format&fit=crop&w=1000&q=88",
-  },
-  {
-    id: 4,
-    code: "KFR-004",
-    name: "DIVINE ERROR",
-    price: 64000,
-    color: "BLACK",
-    swatch: "#111110",
-    cardColor: "#7a1f22",
-    cardFocus: "50% 26%",
-    image: "https://images.unsplash.com/photo-1778759335271-91d85dacaf96?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1618453292507-4959ece6429e?auto=format&fit=crop&w=1000&q=88",
-  },
-];
-
-const money = (value: number, language: Language) =>
-  new Intl.NumberFormat(language === "es" ? "es-AR" : "en-US", {
-    style: "currency",
-    currency: "ARS",
-    maximumFractionDigits: 0,
-  }).format(value);
-
-const productName = (id: number, t: ReturnType<typeof useLanguage>["t"]) =>
-  [t.productNames.observation, t.productNames.eyes, t.productNames.afterimage, t.productNames.divine][id - 1] ?? "";
-
-const productColor = (id: number, t: ReturnType<typeof useLanguage>["t"]) =>
-  [t.colors.offWhite, t.colors.washedBlack, t.colors.bone, t.colors.black][id - 1] ?? "";
+type Page = "home" | "shop" | "product" | "collections" | "about" | "cart" | "lookbook";
+type CartItem = { id: number; size: string; quantity: number; wash?: "original" | "vintage" | "sunFaded" };
 
 function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
@@ -123,6 +58,7 @@ function Header({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
+  const [soundOn, setSoundOn] = useState(feedback.enabled);
   const go = (next: Page) => {
     navigate(next);
     setMenuOpen(false);
@@ -136,10 +72,28 @@ function Header({
         </button>
         <nav className="nav" aria-label={t.nav.primary}>
           <button className={page === "shop" ? "is-active" : ""} onClick={() => go("shop")}>{t.nav.shop}</button>
+          <button className={page === "lookbook" ? "is-active" : ""} onClick={() => go("lookbook")}>{t.nav.lookbook}</button>
           <button className={page === "collections" ? "is-active" : ""} onClick={() => go("collections")}>{t.nav.collections}</button>
           <button className={page === "about" ? "is-active" : ""} onClick={() => go("about")}>{t.nav.about}</button>
         </nav>
         <div className="header-actions">
+          <button
+            className={`feedback-toggle ${soundOn ? "is-on" : ""}`}
+            type="button"
+            aria-pressed={soundOn}
+            aria-label={t.feedback.label}
+            title={soundOn ? t.feedback.on : t.feedback.off}
+            onClick={() => {
+              feedback.setEnabled(!soundOn);
+              setSoundOn(feedback.enabled);
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+              {soundOn && <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
+              {!soundOn && <path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
+            </svg>
+          </button>
           <button className="bag-link" onClick={openCart}>{t.nav.bag} <span>[{cartCount}]</span></button>
           <button
             className="language-switch"
@@ -163,6 +117,7 @@ function Header({
         <nav className="mobile-nav" aria-label={t.nav.menuLabel}>
           <span>{t.nav.menuLabel}</span>
           <button onClick={() => go("shop")}>{t.nav.shop}</button>
+          <button onClick={() => go("lookbook")}>{t.nav.lookbook}</button>
           <button onClick={() => go("collections")}>{t.nav.collections}</button>
           <button onClick={() => go("about")}>{t.nav.about}</button>
           <button onClick={openCart}>{t.nav.bag} [{cartCount}]</button>
@@ -343,6 +298,7 @@ function Home({ navigate, openProduct }: { navigate: (page: Page) => void; openP
           <button onClick={() => navigate("about")}>{t.home.story} <span>→</span></button>
         </div>
       </section>
+      <DropWaitlist />
     </main>
   );
 }
@@ -462,18 +418,30 @@ function Shop({
   );
 }
 
-function ProductDetail({ product, onAdd }: { product: (typeof products)[number]; onAdd: (size: string) => void }) {
+function ProductDetail({ product, onAdd }: { product: (typeof products)[number]; onAdd: (size: string, wash: CartItem["wash"]) => void }) {
   const { language, t } = useLanguage();
   const [size, setSize] = useState("M");
   const [guideOpen, setGuideOpen] = useState(false);
   const [tab, setTab] = useState<"details" | "care" | "shipping">("details");
+  const [wash, setWash] = useState<"original" | "vintage" | "sunFaded">("original");
   const name = productName(product.id, t);
   const color = productColor(product.id, t);
   const description = t.product.descriptionByCode[product.code] ?? "";
   const tabContent = { details: t.product.detailsList, care: t.product.careList, shipping: t.product.shipList }[tab];
+  /** Preview en vivo: cada lavado es un filtro CSS distinto sobre la galería. */
+  const washFilter = {
+    original: "saturate(.8)",
+    vintage: "sepia(.42) saturate(.78) contrast(.94) brightness(1.05)",
+    sunFaded: "sepia(.24) saturate(.62) contrast(.88) brightness(1.14) hue-rotate(-8deg)",
+  }[wash];
+  const washOptions = [
+    { key: "original" as const, label: t.wash.original },
+    { key: "vintage" as const, label: t.wash.vintage },
+    { key: "sunFaded" as const, label: t.wash.sunFaded },
+  ];
   return (
     <main className="page product-detail">
-      <div className="product-gallery">
+      <div className="product-gallery" style={{ "--gallery-filter": washFilter } as React.CSSProperties}>
         <figure className="product-gallery__primary"><img src={product.image} alt={`${name} — ${t.product.front.toLowerCase()}`} /><span>01 / {t.product.front}</span></figure>
         <figure><img src={product.alternate} alt={`${name} — ${t.product.fit.toLowerCase()}`} /><span>02 / {t.product.fit}</span></figure>
         <figure><img src={photos.editorial} alt={`${name} — ${t.product.detail.toLowerCase()}`} /><span>03 / {t.product.detail}</span></figure>
@@ -484,10 +452,30 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
         <p className="product-info__price">{money(product.price, language)}</p>
         <p className="product-info__description">{description}</p>
         <div className="color-row"><span>{t.product.color}</span><strong><i /> {color}</strong></div>
+        <div className="wash-row">
+          <span>{t.wash.label} <em>{t.wash.preview}</em></span>
+          <div className="wash-options">
+            {washOptions.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                className={wash === option.key ? "is-active" : ""}
+                aria-pressed={wash === option.key}
+                onClick={() => {
+                  feedback.tap();
+                  setWash(option.key);
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <small>{t.wash.note}</small>
+        </div>
         <div className="size-heading"><span>{t.product.size}</span><button onClick={() => setGuideOpen(!guideOpen)}>{t.product.sizeGuide} ↗</button></div>
-        <div className="sizes">{["S", "M", "L", "XL"].map((item) => <button key={item} className={size === item ? "active" : ""} onClick={() => setSize(item)}>{item}</button>)}</div>
+        <div className="sizes">{["S", "M", "L", "XL"].map((item) => <button key={item} className={size === item ? "active" : ""} onClick={() => { feedback.tap(); setSize(item); }}>{item}</button>)}</div>
         {guideOpen && <div className="size-guide"><span>{t.product.fit}</span><p>S 54cm / M 57cm / L 60cm / XL 63cm</p></div>}
-        <Button onClick={() => onAdd(size)} wide>{t.product.addToBag} — {money(product.price, language)}</Button>
+        <Button onClick={() => onAdd(size, wash)} wide>{t.product.addToBag} — {money(product.price, language)}</Button>
         <div className="product-tabs">
           <div className="product-tabs__nav" role="tablist">
             {([["details", t.product.tabDetails], ["care", t.product.tabCare], ["shipping", t.product.tabShipping]] as const).map(([key, label]) => (
@@ -537,6 +525,7 @@ function About() {
         <div><span>{t.aboutPage.pointOfView}</span><h2>{t.aboutPage.title}</h2><p>{t.aboutPage.paragraph1}</p><p>{t.aboutPage.paragraph2}</p></div>
       </section>
       <section className="about__values"><div><span>01</span><h3>{t.aboutPage.individuality}</h3><p>{t.aboutPage.individualityText}</p></div><div><span>02</span><h3>{t.aboutPage.intention}</h3><p>{t.aboutPage.intentionText}</p></div><div><span>03</span><h3>{t.aboutPage.localCulture}</h3><p>{t.aboutPage.localCultureText}</p></div></section>
+      <VerifyPiece />
     </main>
   );
 }
@@ -547,7 +536,7 @@ function CartContents({
   navigate,
 }: {
   cart: CartItem[];
-  updateQuantity: (id: number, size: string, quantity: number) => void;
+  updateQuantity: (id: number, size: string, quantity: number, wash?: CartItem["wash"]) => void;
   navigate: (page: Page) => void;
 }) {
   const { language, t } = useLanguage();
@@ -559,9 +548,9 @@ function CartContents({
       {cart.map((item) => {
         const product = products.find((p) => p.id === item.id) ?? products[0];
         return (
-          <div className="cart-item" key={`${item.id}-${item.size}`}>
+          <div className="cart-item" key={`${item.id}-${item.size}-${item.wash ?? ""}`}>
             <img src={product.image} alt={t.cart.imageAlt.replace("{name}", productName(product.id, t))} />
-            <div><span>{product.code}</span><h3>{productName(product.id, t)}</h3><p>{productColor(product.id, t)} / {t.cart.size} {item.size}</p><div className="quantity"><button onClick={() => updateQuantity(item.id, item.size, Math.max(0, item.quantity - 1))} aria-label={t.cart.decrease}>−</button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, item.size, item.quantity + 1)} aria-label={t.cart.increase}>+</button></div><button className="remove" onClick={() => updateQuantity(item.id, item.size, 0)}>{t.cart.remove}</button></div>
+            <div><span>{product.code}</span><h3>{productName(product.id, t)}</h3><p>{productColor(product.id, t)} / {t.cart.size} {item.size}{item.wash ? ` / ${t.wash[item.wash]}` : ""}</p><div className="quantity"><button onClick={() => updateQuantity(item.id, item.size, Math.max(0, item.quantity - 1), item.wash)} aria-label={t.cart.decrease}>−</button><span>{item.quantity}</span><button onClick={() => updateQuantity(item.id, item.size, item.quantity + 1, item.wash)} aria-label={t.cart.increase}>+</button></div><button className="remove" onClick={() => updateQuantity(item.id, item.size, 0, item.wash)}>{t.cart.remove}</button></div>
             <strong>{money(product.price * item.quantity, language)}</strong>
           </div>
         );
@@ -581,7 +570,7 @@ function CartDrawer({
   open: boolean;
   close: () => void;
   cart: CartItem[];
-  updateQuantity: (id: number, size: string, quantity: number) => void;
+  updateQuantity: (id: number, size: string, quantity: number, wash?: CartItem["wash"]) => void;
   navigate: (page: Page) => void;
 }) {
   const { t } = useLanguage();
@@ -598,7 +587,7 @@ function CartDrawer({
   );
 }
 
-function CartPage({ cart, updateQuantity, navigate }: { cart: CartItem[]; updateQuantity: (id: number, size: string, quantity: number) => void; navigate: (page: Page) => void }) {
+function CartPage({ cart, updateQuantity, navigate }: { cart: CartItem[]; updateQuantity: (id: number, size: string, quantity: number, wash?: CartItem["wash"]) => void; navigate: (page: Page) => void }) {
   const { t } = useLanguage();
   const quantity = cart.reduce((sum, item) => sum + item.quantity, 0);
   return <main className="page cart-page"><div className="cart-page__heading"><span>04 — {t.cart.checkout}</span><h1>{t.cart.heading} <em>[{quantity}]</em></h1></div><CartContents cart={cart} updateQuantity={updateQuantity} navigate={navigate} /></main>;
@@ -645,23 +634,24 @@ export default function App() {
     setSelectedId(id);
     setPage("product");
   };
-  const addToCart = (id: number, size: string) => {
+  const addToCart = (id: number, size: string, wash?: CartItem["wash"]) => {
+    feedback.add();
     setCart((prev) => {
-      const index = prev.findIndex((item) => item.id === id && item.size === size);
+      const index = prev.findIndex((item) => item.id === id && item.size === size && item.wash === wash);
       if (index >= 0) {
         const next = [...prev];
         next[index] = { ...next[index], quantity: next[index].quantity + 1 };
         return next;
       }
-      return [...prev, { id, size, quantity: 1 }];
+      return [...prev, { id, size, quantity: 1, wash }];
     });
     setCartOpen(true);
   };
-  const updateQuantity = (id: number, size: string, quantity: number) =>
+  const updateQuantity = (id: number, size: string, quantity: number, wash?: CartItem["wash"]) =>
     setCart((prev) =>
       quantity
-        ? prev.map((item) => (item.id === id && item.size === size ? { ...item, quantity } : item))
-        : prev.filter((item) => !(item.id === id && item.size === size)),
+        ? prev.map((item) => (item.id === id && item.size === size && item.wash === wash ? { ...item, quantity } : item))
+        : prev.filter((item) => !(item.id === id && item.size === size && item.wash === wash)),
     );
 
   return (
@@ -673,7 +663,8 @@ export default function App() {
         </div>
         {page === "home" && <Home navigate={navigate} openProduct={openProduct} />}
         {page === "shop" && <Shop openProduct={openProduct} addToCart={addToCart} />}
-        {page === "product" && <ProductDetail product={products.find((p) => p.id === selectedId) ?? products[0]} onAdd={(size) => addToCart(selectedId, size)} />}
+        {page === "product" && <ProductDetail product={products.find((p) => p.id === selectedId) ?? products[0]} onAdd={(size, wash) => addToCart(selectedId, size, wash)} />}
+        {page === "lookbook" && <Lookbook addToBag={addToCart} openProduct={openProduct} />}
         {page === "collections" && <Collections navigate={navigate} openProduct={openProduct} />}
         {page === "about" && <About />}
         {page === "cart" && <CartPage cart={cart} updateQuantity={updateQuantity} navigate={navigate} />}

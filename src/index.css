@@ -32,13 +32,15 @@ img { display: block; width: 100%; }
 .brand { width: 62px; height: 46px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--ink); }
 .brand img { width: 100%; height: 100%; object-fit: contain; }
 .brand--inverse { color: var(--paper); }
-.nav { display: flex; gap: 42px; }
+.nav { display: flex; gap: clamp(20px, 3vw, 42px); }
 .nav button, .bag-link { position: relative; color: var(--paper); font: 500 11px/1 var(--mono); letter-spacing: .03em; }
 .nav button::after { content: ""; height: 1px; position: absolute; left: 0; right: 100%; bottom: -7px; background: var(--accent); transition: right .25s; }
 .nav button:hover::after, .nav button.is-active::after { right: 0; }
 .bag-link { justify-self: end; }
 .bag-link span { color: var(--grey); }
 .header-actions { justify-self: end; display: flex; align-items: center; gap: 22px; }
+.feedback-toggle { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--ink-soft); background: none; color: var(--grey); cursor: pointer; transition: color .2s, border-color .2s; }
+.feedback-toggle:hover, .feedback-toggle.is-on { color: var(--paper); border-color: var(--paper); }
 .language-switch { position: relative; isolation: isolate; width: 66px; height: 28px; padding: 2px; border: 1px solid rgba(233,229,220,.45); border-radius: 999px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: transparent; color: var(--grey); cursor: pointer; font: 500 8px/1 var(--mono); }
 .language-switch::before { content: ""; position: absolute; z-index: -1; top: 2px; left: 2px; width: 28px; height: 22px; border-radius: 999px; background: var(--paper); transition: transform .2s ease; }
 .language-switch[data-language="en"]::before { transform: translateX(30px); }
@@ -160,7 +162,7 @@ em { font-family: var(--serif); font-weight: 400; }
 .product-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--ink); }
 .product-gallery figure { position: relative; margin: 0; aspect-ratio: .76; background: var(--image-surface); }
 .product-gallery__primary { grid-column: span 2; aspect-ratio: 1.1 !important; }
-.product-gallery img { height: 100%; object-fit: cover; filter: saturate(.8); }
+.product-gallery img { height: 100%; object-fit: cover; filter: var(--gallery-filter, saturate(.8)); transition: filter .45s ease; }
 .product-gallery figure span { position: absolute; bottom: 12px; left: 12px; padding: 6px 8px; background: var(--paper); font: 400 8px/1 var(--mono); }
 .product-info { position: sticky; top: 102px; padding: 70px 5vw; min-height: 760px; }
 .product-info > span { font: 400 9px/1 var(--mono); color: var(--grey); }
@@ -170,6 +172,16 @@ em { font-family: var(--serif); font-weight: 400; }
 .color-row, .size-heading { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 12px; font: 400 9px/1 var(--mono); }
 .color-row strong { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 .color-row i { width: 10px; height: 10px; border: 1px solid var(--grey); border-radius: 50%; background: #ece9dc; }
+
+/* Configurador de lavado: preview en vivo sobre la galería */
+.wash-row { margin: 22px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.wash-row > span { display: flex; justify-content: space-between; align-items: baseline; font: 400 9px/1 var(--mono); }
+.wash-row > span em { font-style: normal; color: var(--grey); font-size: 8px; letter-spacing: .1em; }
+.wash-options { display: grid; grid-template-columns: repeat(3, 1fr); }
+.wash-options button { border: 1px solid var(--line); margin-right: -1px; padding: 11px 4px; background: none; cursor: pointer; font: 400 9px/1 var(--mono); letter-spacing: .04em; transition: background .2s, color .2s; }
+.wash-options button:hover { background: var(--white); }
+.wash-options button.is-active { background: var(--ink); color: var(--paper); border-color: var(--ink); position: relative; z-index: 1; }
+.wash-row small { font: 400 8px/1.5 var(--mono); color: var(--grey); }
 .size-heading { margin-top: 40px; }
 .size-heading button { border: 0; border-bottom: 1px solid; padding: 0 0 3px; background: none; cursor: pointer; font: inherit; }
 .sizes { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 20px; }

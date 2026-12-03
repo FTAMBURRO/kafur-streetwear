@@ -1,0 +1,248 @@
+/* DROP 002 — lista de espera con countdown. Mobile-first (base 390px). */
+
+.drop002 {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 54px 16px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  border-top: 1px solid var(--ink-soft);
+}
+
+.drop002__head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.drop002__eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 400 9px/1 var(--mono);
+  color: var(--grey);
+  letter-spacing: 0.08em;
+}
+
+/* sticker rotado tipo fanzine */
+.drop002__status {
+  font-style: normal;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 5px 10px;
+  transform: rotate(-3deg);
+  letter-spacing: 0.1em;
+  animation: drop002-wiggle 4s ease-in-out infinite;
+}
+
+.drop002__status.is-open {
+  background: #d8ff45;
+}
+
+@keyframes drop002-wiggle {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(2deg); }
+}
+
+.drop002__head h2 {
+  margin: 0;
+  font-size: 13vw;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.drop002__head h2 span:last-child {
+  font-style: italic;
+}
+
+.drop002__head p {
+  margin: 0;
+  max-width: 52ch;
+  font: 400 13px/1.6 var(--mono);
+  color: var(--grey);
+}
+
+/* Countdown: 4 bloques, dígitos tabulares gigantes para el pulgar */
+
+.drop002__count {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.drop002__count > div {
+  border: 1px solid var(--ink-soft);
+  padding: 14px 6px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.drop002__count strong {
+  font: 500 clamp(34px, 11vw, 44px)/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.drop002__count span {
+  font: 400 8px/1 var(--mono);
+  color: var(--grey);
+  letter-spacing: 0.14em;
+}
+
+/* Formulario: input + botón apilados, todo al alcance del pulgar */
+
+.drop002__join {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.drop002__join form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drop002__join label {
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--grey);
+}
+
+.drop002__field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drop002__field input {
+  height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--ink-soft);
+  background: transparent;
+  color: var(--paper);
+  font: 400 13px/1 var(--mono);
+  letter-spacing: 0.04em;
+}
+
+.drop002__field input::placeholder {
+  color: #5a5a56;
+}
+
+.drop002__field input:focus {
+  outline: none;
+  border-color: var(--paper);
+}
+
+.drop002__field button {
+  height: 54px;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+
+.drop002__field button:active {
+  background: #d8ff45;
+}
+
+.drop002__done {
+  border: 1px solid #d8ff45;
+  color: #d8ff45;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: drop002-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes drop002-in {
+  from { transform: scale(0.96); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.drop002__done strong {
+  font: 500 15px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.drop002__done span {
+  font: 400 11px/1.5 var(--mono);
+  color: var(--grey);
+}
+
+.drop002__join small {
+  font: 400 8px/1.5 var(--mono);
+  color: var(--grey);
+  letter-spacing: 0.1em;
+}
+
+/* DESKTOP: dos columnas — copy + countdown; form debajo ancho completo */
+
+@media (min-width: 801px) {
+  .drop002 {
+    padding: 90px 28px 96px;
+    gap: 48px;
+  }
+
+  .drop002__head {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    grid-template-areas: "eyebrow eyebrow" "title text";
+    gap: 24px 48px;
+    align-items: end;
+  }
+
+  .drop002__eyebrow { grid-area: eyebrow; }
+  .drop002__head h2 { grid-area: title; font-size: clamp(56px, 6.4vw, 96px); }
+  .drop002__head p { grid-area: text; font-size: 14px; }
+
+  .drop002__count {
+    grid-template-columns: repeat(4, minmax(0, 220px));
+    gap: 14px;
+  }
+
+  .drop002__count > div {
+    padding: 26px 10px 22px;
+  }
+
+  .drop002__count strong {
+    font-size: clamp(54px, 5vw, 76px);
+  }
+
+  .drop002__join form {
+    max-width: 640px;
+  }
+
+  .drop002__field {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .drop002__field input {
+    flex: 1;
+    border-right: 0;
+  }
+
+  .drop002__field button {
+    min-width: 260px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop002__status { animation: none; }
+  .drop002__done { animation: none; }
+}
