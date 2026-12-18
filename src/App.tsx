@@ -1,18 +1,116 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { LanguageContext, messages, useLanguage, type Language } from "./i18n";
 import { feedback } from "./feedback";
 import { money, photos, productColor, productName, products } from "./catalogue";
-import Drop001Cinematic from "./components/drop001/Drop001Cinematic";
-import KafurDepthHero from "./components/hero/KafurDepthHero";
-import LogoInterlude from "./components/hero/LogoInterlude";
 import Lookbook from "./components/lookbook/Lookbook";
 import DropWaitlist from "./components/drop002/DropWaitlist";
 import VerifyPiece from "./components/verify/VerifyPiece";
 import Mark3D from "./components/mark3d/Mark3D";
 import TeeViewer3D from "./components/tee3d/TeeViewer3D";
+import WallHero from "./components/hero/WallHero";
+import BrandInterlude from "./components/hero/BrandInterlude";
+import DropLookbook from "./components/home/DropLookbook";
+import RunwaySection, { type RunwayItem } from "./components/home/RunwaySection";
+import HomeCatalogue, { type CatalogueItem } from "./components/home/HomeCatalogue";
+import ManifestoReveal from "./components/home/ManifestoReveal";
+import SloganTape from "./components/home/SloganTape";
+import KafSeal from "./components/home/KafSeal";
+import LookQuiz from "./components/home/LookQuiz";
+import LiveDrop from "./components/home/LiveDrop";
+import PlayCursor from "./components/motion/PlayCursor";
+import ScrollProgress from "./components/motion/ScrollProgress";
+import { useRevealRef } from "./components/motion/useReveal";
 
 type Page = "home" | "shop" | "product" | "collections" | "about" | "cart" | "lookbook";
 type CartItem = { id: number; size: string; quantity: number; wash?: "original" | "vintage" | "sunFaded" };
+
+const SIZES = ["S", "M", "L", "XL"];
+const STOCK: Record<number, Record<string, number>> = {
+  1: { S: 4, M: 6, L: 3, XL: 2 },
+  2: { S: 2, M: 4, L: 5, XL: 3 },
+  3: { S: 3, M: 2, L: 4, XL: 4 },
+  4: { S: 5, M: 3, L: 2, XL: 1 },
+};
+const stockBase = (id: number, size: string) => STOCK[id]?.[size] ?? 0;
+const stockLeft = (id: number, size: string, cart: CartItem[]) =>
+  Math.max(
+    0,
+    stockBase(id, size) -
+      cart
+        .filter((item) => item.id === id && item.size === size)
+        .reduce((total, item) => total + item.quantity, 0),
+  );
+
+const productTagline = (id: number, t: ReturnType<typeof useLanguage>["t"]) =>
+  [t.taglines.observation, t.taglines.eyes, t.taglines.afterimage, t.taglines.divine][id - 1] ?? "";
+
+const installmentText = (price: number, language: Language) => {
+  const third = money(Math.round(price / 3), language);
+  return language === "es" ? `3 cuotas sin interés de ${third}` : `3 interest-free payments of ${third}`;
+};
+
+function useDropCountdown() {
+  const [now, setNow] = useState(() => Date.now());
+  const [deadline, setDeadline] = useState(() => {
+    try {
+      const saved = Number(window.localStorage.getItem("kafur-drop001-deadline"));
+      return saved > 0 ? saved : Date.now() + (71 * 60 + 43) * 60 * 1000 + 12000;
+    } catch {
+      return Date.now() + (71 * 60 + 43) * 60 * 1000 + 12000;
+    }
+  });
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      setDeadline((previous) => {
+        if (previous > current) return previous;
+        const next = current + (71 * 60 + 43) * 60 * 1000 + 12000;
+        try {
+          window.localStorage.setItem("kafur-drop001-deadline", String(next));
+        } catch {
+          /* almacenamiento no disponible: sigue en memoria */
+        }
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const diff = Math.max(0, deadline - now);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff / 3600000) % 24);
+  const minutes = Math.floor((diff / 60000) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+  return `${String(days).padStart(2, "0")}D ${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function Announcement() {
+  const { t } = useLanguage();
+  const countdown = useDropCountdown();
+  const items = [
+    t.announcement.shipping,
+    t.announcement.installments,
+    t.announcement.drop,
+    `${t.announcement.countdown} ${countdown}`,
+    t.announcement.location,
+  ];
+  return (
+    <div className="announcement">
+      <div className="announcement__track">
+        {[0, 1].map((copy) => (
+          <div className="announcement__group" key={copy} aria-hidden={copy === 1}>
+            {items.map((item) => (
+              <Fragment key={item}>
+                <span>{item}</span>
+                <i aria-hidden="true">✦</i>
+              </Fragment>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
@@ -242,64 +340,178 @@ function SectionHeader({ number, title, side }: { number: string; title: string;
   );
 }
 
-function Home({ navigate, openProduct }: { navigate: (page: Page) => void; openProduct: (id: number) => void }) {
+function CampaignSection({ navigate }: { navigate: (page: Page) => void }) {
   const { language, t } = useLanguage();
+  const mediaRef = useRevealRef<HTMLElement>(0);
+  const copyRef = useRevealRef<HTMLDivElement>(120);
+
   return (
-    <main>
-      {/* 1 — HERO KAFUR: imagen definitiva intacta, fijada con recorrido.
-          El carrusel DROP 001 queda segundo. */}
-      <div className="hero-pin">
-        <KafurDepthHero language={language} onExplore={() => navigate("shop")} />
-      </div>
-      {/* Momento de oscuridad: el logo clavado, entre la foto y el carrusel. */}
-      <LogoInterlude />
-
-      <Drop001Cinematic language={language} onExplore={() => navigate("shop")} />
-
-      <section className="products-section">
-        <SectionHeader number="01" title={t.home.releases} side={t.home.limited} />
-        <div className="product-grid">
-          {products.map((product, index) => (
-            <ProductCard key={product.id} product={product} index={index} onSelect={() => openProduct(product.id)} />
+    <section className="kaf-campaign">
+      <figure className="kaf-campaign__media" ref={mediaRef}>
+        <img src={photos.campaign} alt={t.home.campaignAlt2} />
+        <span className="kaf-campaign__sticker">{language === "es" ? "TANDA ÚNICA" : "ONE RUN"}</span>
+        <figcaption>{t.home.campaignLabel}</figcaption>
+      </figure>
+      <KafSeal className="kaf-campaign__seal" text={t.home.campaignSeal} label="KAFUR" center="✦" variant="outline" />
+      <div className="kaf-campaign__copy" ref={copyRef}>
+        <span className="kaf-eyebrow">{t.home.editorial}</span>
+        <h2>
+          {t.home.campaignTitle.split("\n").map((line, index) => (
+            <span key={line}>
+              {index > 0 && <br />}
+              {index > 0 ? <em>{line}</em> : line}
+            </span>
           ))}
-        </div>
-      </section>
+        </h2>
+        <p>{t.home.campaignText}</p>
+        <Button inverse onClick={() => navigate("collections")}>
+          {t.home.viewCampaign}
+        </Button>
+      </div>
+    </section>
+  );
+}
 
-      <section className="manifesto-strip">
-        <p>{t.home.manifestoFirst}</p>
-        <span>KFR — BUENOS AIRES</span>
-        <p>{t.home.manifestoLast}</p>
-      </section>
+function ShopAllSection({ navigate }: { navigate: (page: Page) => void }) {
+  const { language, t } = useLanguage();
+  const titleRef = useRevealRef<HTMLHeadingElement>();
+  const actionRef = useRevealRef<HTMLDivElement>(120);
 
-      <section className="campaign">
-        <div className="campaign__image">
-          <img src={photos.campaign} alt={t.home.campaignAlt2} />
-          <span>{t.home.campaignLabel}</span>
+  return (
+    <section className="kaf-shopall">
+      <div className="kaf-shopall__top">
+        <span className="kaf-eyebrow">{t.home.fullCollection}</span>
+        <span className="kaf-eyebrow">{t.home.shopTopRight}</span>
+      </div>
+      <h2 ref={titleRef}>
+        {t.home.shopHeadline}
+        <em>{t.home.shopEmphasis}</em>
+      </h2>
+      <div className="kaf-shopall__action" ref={actionRef}>
+        <div className="kaf-shopall__pitch">
+          <p>{t.home.shopPitch}</p>
+          <span>{t.home.shopTrust}</span>
         </div>
-        <div className="campaign__copy">
-          <span>{t.home.editorial}</span>
-          <h2>{t.home.campaignTitle.split("\n").map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</h2>
-          <p>{t.home.campaignText}</p>
-          <Button onClick={() => navigate("collections")}>{t.home.viewCampaign}</Button>
-        </div>
-      </section>
+        <KafSeal
+          text={t.home.shopSeal}
+          label={t.home.shopAll}
+          onClick={() => navigate("shop")}
+          center="↗"
+          cursorLabel={language === "es" ? "COMPRAR" : "SHOP"}
+        />
+      </div>
+    </section>
+  );
+}
 
-      <section className="shop-all">
-        <div>
-          <span>{t.home.fullCollection}</span>
-          <h2>{t.home.shopHeadline}<br /><em>{t.home.shopEmphasis}</em></h2>
-        </div>
-        <Button onClick={() => navigate("shop")} wide>{t.home.shopAll}</Button>
-      </section>
+function IdentitySection({ navigate }: { navigate: (page: Page) => void }) {
+  const { t } = useLanguage();
+  const numberRef = useRevealRef<HTMLDivElement>();
+  const copyRef = useRevealRef<HTMLDivElement>(100);
 
-      <section className="identity">
-        <div className="identity__number">K / 01</div>
-        <div className="identity__copy">
-          <span>{t.home.about}</span>
-          <p>{t.home.aboutText}</p>
-          <button onClick={() => navigate("about")}>{t.home.story} <span>→</span></button>
-        </div>
-      </section>
+  return (
+    <section className="kaf-identity">
+      <div className="kaf-identity__number" aria-hidden="true" ref={numberRef}>
+        <span>K</span>
+        <i>/</i>
+        <span>01</span>
+      </div>
+      <div className="kaf-identity__copy" ref={copyRef}>
+        <span className="kaf-eyebrow">{t.home.about}</span>
+        <p>{t.home.aboutText}</p>
+        <button type="button" className="kaf-identity__link" onClick={() => navigate("about")}>
+          {t.home.story} <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function Home({
+  navigate,
+  openProduct,
+  addToCart,
+  cart,
+}: {
+  navigate: (page: Page) => void;
+  openProduct: (id: number) => void;
+  addToCart: (productId: number, size: string) => void;
+  cart: CartItem[];
+}) {
+  const { language, t } = useLanguage();
+  const runwayItems: RunwayItem[] = products.map((product) => ({
+    id: product.id,
+    image: product.image,
+    name: productName(product.id, t),
+    tagline: productTagline(product.id, t),
+    price: money(product.price, language),
+    installment: installmentText(product.price, language),
+    color: productColor(product.id, t),
+    code: product.code,
+  }));
+  const catalogueItems: CatalogueItem[] = products.map((product) => ({
+    id: product.id,
+    code: product.code,
+    name: productName(product.id, t),
+    tagline: productTagline(product.id, t),
+    price: money(product.price, language),
+    installment: installmentText(product.price, language),
+    color: productColor(product.id, t),
+    image: product.image,
+    alternate: product.alternate,
+  }));
+  const remaining = (id: number, size: string) => stockLeft(id, size, cart);
+
+  return (
+    <main className="kaf-home">
+      {/* 1 — HERO "EL MURO": la imagen nueva tal cual + CTA directo a productos. */}
+      <WallHero onShop={() => navigate("shop")} />
+
+      {/* 1.5 — Interludio de marca: póster amarillo que sube como cortina. */}
+      <BrandInterlude />
+
+      {/* 2 — DROP 001: lookbook editorial, sin giros ni exceso de texto. */}
+      <DropLookbook onShop={() => navigate("shop")} />
+
+      {/* 3 — NOVEDADES: pasarela en profundidad con autoplay e inercia. */}
+      <RunwaySection
+        language={language}
+        items={runwayItems}
+        onSelect={(index) => openProduct(products[index].id)}
+      />
+
+      {/* Cinta amarilla: los lemas aceleran con el scroll. */}
+      <SloganTape language={language} />
+
+      {/* 4 — Catálogo editorial: cuatro formas de mirar, con compra rápida. */}
+      <HomeCatalogue
+        language={language}
+        items={catalogueItems}
+        onSelect={(index) => openProduct(products[index].id)}
+        onAll={() => navigate("shop")}
+        onQuickAdd={addToCart}
+        remaining={remaining}
+      />
+
+      {/* 5 — Manifiesto que se lee con el scroll. */}
+      <ManifestoReveal language={language} />
+
+      {/* 6 — Test de mirada: dos preguntas, tu pieza. */}
+      <LookQuiz
+        language={language}
+        items={catalogueItems}
+        onSelect={(index) => openProduct(products[index].id)}
+      />
+
+      {/* 7 — Editorial de campaña. */}
+      <CampaignSection navigate={navigate} />
+
+      {/* 8 — Cierre: PONETELO. QUE SE NOTE. */}
+      <ShopAllSection navigate={navigate} />
+
+      {/* 9 — Identidad. */}
+      <IdentitySection navigate={navigate} />
+
       <DropWaitlist />
     </main>
   );
@@ -673,10 +885,11 @@ export default function App() {
     <LanguageContext.Provider value={{ language, setLanguage }}>
       <div className="app">
         <div className="site-chrome">
-          <div className="announcement"><span>{t.announcement.shipping}</span><span>{t.announcement.drop}</span><span>{t.announcement.location}</span></div>
+          <Announcement />
           <Header page={page} cartCount={cartCount} navigate={navigate} openCart={() => setCartOpen(true)} />
         </div>
-        {page === "home" && <Home navigate={navigate} openProduct={openProduct} />}
+        <ScrollProgress key={page} />
+        {page === "home" && <Home navigate={navigate} openProduct={openProduct} addToCart={addToCart} cart={cart} />}
         {page === "shop" && <Shop openProduct={openProduct} addToCart={addToCart} />}
         {page === "product" && <ProductDetail product={products.find((p) => p.id === selectedId) ?? products[0]} onAdd={(size, wash) => addToCart(selectedId, size, wash)} />}
         {page === "lookbook" && <Lookbook addToBag={addToCart} openProduct={openProduct} />}
@@ -684,7 +897,9 @@ export default function App() {
         {page === "about" && <About />}
         {page === "cart" && <CartPage cart={cart} updateQuantity={updateQuantity} navigate={navigate} />}
         <Footer />
+        <LiveDrop language={language} products={products} onOpen={openProduct} hidden={cartOpen || page === "cart"} />
         <CartDrawer open={cartOpen} close={() => setCartOpen(false)} cart={cart} updateQuantity={updateQuantity} navigate={navigate} />
+        <PlayCursor />
       </div>
     </LanguageContext.Provider>
   );

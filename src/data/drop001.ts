@@ -29,9 +29,9 @@ export const drop001Looks: Drop001Look[] = [
   },
   {
     id: "look-white",
-    eyebrow: { es: "PRIMER LANZAMIENTO", en: "FIRST RELEASE" },
+    eyebrow: { es: "DROP 001 — PRIMERA TANDA", en: "DROP 001 — FIRST RUN" },
     title: { es: "DROP 001", en: "DROP 001" },
-    description: { es: "CUATRO REMERAS. UNA SOLA INTENCIÓN.", en: "FOUR T-SHIRTS. ONE INTENTION." },
+    description: { es: "CUATRO REMERAS. CERO RELLENO.", en: "FOUR TEES. ZERO FILLER." },
     image: "/assets/drop001/look-white.jpg",
     alt: {
       es: "Modelo con remera oversized blanca en una calle de Buenos Aires",
@@ -44,7 +44,7 @@ export const drop001Looks: Drop001Look[] = [
     id: "look-charcoal",
     eyebrow: { es: "PESO / FORMA / ACTITUD", en: "WEIGHT / SHAPE / ATTITUDE" },
     title: { es: "NO ES SOLO UNA REMERA.", en: "NOT JUST A T-SHIRT." },
-    description: { es: "OVERSIZED. HECHA PARA OCUPAR ESPACIO.", en: "OVERSIZED. MADE TO TAKE UP SPACE." },
+    description: { es: "OVERSIZED. HECHA PARA OCUPAR LUGAR.", en: "OVERSIZED. MADE TO TAKE UP SPACE." },
     image: "/assets/drop001/look-charcoal.jpg",
     alt: {
       es: "Modelo con remera oversized washed charcoal",
@@ -57,7 +57,7 @@ export const drop001Looks: Drop001Look[] = [
     id: "look-detail",
     eyebrow: { es: "DETALLE / ESTAMPA", en: "DETAIL / PRINT" },
     title: { es: "ARTE PARA LLEVAR PUESTO.", en: "ART YOU CAN WEAR." },
-    description: { es: "ALGODÓN PESADO. GRÁFICA ORIGINAL.", en: "HEAVY COTTON. ORIGINAL GRAPHIC." },
+    description: { es: "240 GRAMOS. GRÁFICA ORIGINAL.", en: "240 GRAMS. ORIGINAL GRAPHIC." },
     image: "/assets/drop001/look-detail.jpg",
     alt: {
       es: "Detalle de tela negra y estampa abstracta en marfil y rojo oscuro",
@@ -69,7 +69,7 @@ export const drop001Looks: Drop001Look[] = [
 ];
 
 export const drop001Closing = {
-  eyebrow: { es: "DROP 001 / DISPONIBLE AHORA", en: "DROP 001 / AVAILABLE NOW" },
-  title: { es: "EXPLORAR EL DROP", en: "EXPLORE THE DROP" },
-  description: { es: "REMERAS OVERSIZED — BUENOS AIRES", en: "OVERSIZED T-SHIRTS — BUENOS AIRES" },
+  eyebrow: { es: "DROP 001 / A LA VENTA", en: "DROP 001 / AVAILABLE NOW" },
+  title: { es: "NO LO PIENSES TANTO.", en: "DON'T OVERTHINK IT." },
+  description: { es: "4 PIEZAS — HECHO EN BUENOS AIRES", en: "4 PIECES — MADE IN BUENOS AIRES" },
 } satisfies Record<string, LocalizedCopy>;
