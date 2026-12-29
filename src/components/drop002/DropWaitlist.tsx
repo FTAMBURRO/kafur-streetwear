@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../../i18n";
 import { feedback } from "../../feedback";
+import { joinWaitlist } from "../../api";
 import "./drop002.css";
 
 /** Fecha del próximo drop (Buenos Aires, UTC-3). Si pasa, la lista queda cerrada. */
@@ -22,23 +23,50 @@ function useCountdown(target: number) {
   };
 }
 
+/** Cache local del estado de la lista (la posición real viene del servidor). */
+function readStored(): { joined: boolean; position: number | null } {
+  try {
+    const raw = window.localStorage.getItem("kafur-drop002");
+    if (!raw) return { joined: false, position: null };
+    if (raw === "joined") return { joined: true, position: null };
+    const data = JSON.parse(raw) as { position?: number };
+    return { joined: true, position: typeof data.position === "number" ? data.position : null };
+  } catch {
+    return { joined: false, position: null };
+  }
+}
+
 function DropWaitlist() {
   const { t } = useLanguage();
   const { days, hours, minutes, seconds, open } = useCountdown(DROP_AT);
   const [email, setEmail] = useState("");
-  const [joined, setJoined] = useState<boolean>(
-    () => window.localStorage.getItem("kafur-drop002") === "joined",
-  );
+  const [stored] = useState(readStored);
+  const [joined, setJoined] = useState(stored.joined);
+  const [position, setPosition] = useState<number | null>(stored.position);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<"email" | "net" | null>(null);
 
   const pad = useMemo(() => (value: number) => String(value).padStart(2, "0"), []);
 
-  const join = (event: React.FormEvent) => {
+  const join = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (sending) return;
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       feedback.deny();
+      setError("email");
       return;
     }
-    window.localStorage.setItem("kafur-drop002", "joined");
+    setSending(true);
+    setError(null);
+    const result = await joinWaitlist(email);
+    setSending(false);
+    if (!result.ok) {
+      feedback.deny();
+      setError(result.error === "email" ? "email" : "net");
+      return;
+    }
+    window.localStorage.setItem("kafur-drop002", JSON.stringify({ position: result.position }));
+    setPosition(result.position);
     setJoined(true);
     feedback.success();
   };
@@ -74,6 +102,9 @@ function DropWaitlist() {
         {joined ? (
           <div className="drop002__done" role="status">
             <strong>{t.drop002.joined}</strong>
+            {position !== null && (
+              <span className="drop002__position">{t.drop002.position}{String(position).padStart(3, "0")}</span>
+            )}
             <span>{t.drop002.joinedNote}</span>
           </div>
         ) : (
@@ -87,10 +118,20 @@ function DropWaitlist() {
                 autoComplete="email"
                 placeholder={t.drop002.placeholder}
                 value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (error) setError(null);
+                }}
               />
-              <button type="submit">{t.drop002.join} ↗</button>
+              <button type="submit" disabled={sending}>
+                {sending ? t.drop002.sending : `${t.drop002.join} ↗`}
+              </button>
             </div>
+            {error && (
+              <p className="drop002__error" role="alert">
+                {error === "email" ? t.drop002.errorEmail : t.drop002.errorNet}
+              </p>
+            )}
           </form>
         )}
         <small>{t.drop002.queueNote}</small>

@@ -5,6 +5,7 @@ build/
 tools/depth/*.onnx
 .cache/
 .env*
+!.env.example
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
@@ -14,6 +15,10 @@ logs/
 .claude-replay.*
 .tmp-*
 /.figma/design-context/
+
+# API: NDJSON de runtime (lista de espera, log de verificación, outbox).
+# El registro de códigos (server/data/registry.json) sí se versiona.
+server/data/*.ndjson
 
 # Platform-managed agentplat state, not project source. In the
 # client-initiated single-repo workspace layout (make's `Path: "."` spec) the

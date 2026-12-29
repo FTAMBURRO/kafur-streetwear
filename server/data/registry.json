@@ -1,0 +1,18 @@
+{
+  "KFR-001-00000": { "product": 1, "name": "OBSERVATION" },
+  "KFR-001-00001": { "product": 1, "name": "OBSERVATION" },
+  "KFR-001-19000": { "product": 1, "name": "OBSERVATION" },
+  "KFR-001-28001": { "product": 1, "name": "OBSERVATION" },
+  "KFR-002-00000": { "product": 2, "name": "ALL EYES ON NOTHING" },
+  "KFR-002-00002": { "product": 2, "name": "ALL EYES ON NOTHING" },
+  "KFR-002-37000": { "product": 2, "name": "ALL EYES ON NOTHING" },
+  "KFR-002-46001": { "product": 2, "name": "ALL EYES ON NOTHING" },
+  "KFR-003-00000": { "product": 3, "name": "AFTERIMAGE" },
+  "KFR-003-00003": { "product": 3, "name": "AFTERIMAGE" },
+  "KFR-003-55000": { "product": 3, "name": "AFTERIMAGE" },
+  "KFR-003-64001": { "product": 3, "name": "AFTERIMAGE" },
+  "KFR-004-00000": { "product": 4, "name": "DIVINE ERROR" },
+  "KFR-004-00004": { "product": 4, "name": "DIVINE ERROR" },
+  "KFR-004-73000": { "product": 4, "name": "DIVINE ERROR" },
+  "KFR-004-82001": { "product": 4, "name": "DIVINE ERROR" }
+}

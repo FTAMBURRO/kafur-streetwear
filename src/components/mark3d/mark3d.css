@@ -1,0 +1,119 @@
+/* EL SÍMBOLO EN 3D — mobile-first (base 390px). Sección oscura: el objeto
+   luminoso (paper + rim acid) contra el fondo ink, como el resto del sitio. */
+
+.mark3d {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 54px 16px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.mark3d__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mark3d__copy > span {
+  font: 400 9px/1 var(--mono);
+  color: var(--grey);
+  letter-spacing: 0.08em;
+}
+
+.mark3d__copy h2 {
+  margin: 0;
+  font-size: 12vw;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.mark3d__copy p {
+  margin: 0;
+  max-width: 54ch;
+  font: 400 13px/1.6 var(--mono);
+  color: #a8a49a;
+}
+
+.mark3d__copy small {
+  font: 400 9px/1.5 var(--mono);
+  color: var(--grey);
+  letter-spacing: 0.06em;
+}
+
+/* Escenario WebGL: cuadrado mobile-first, arrastre con el dedo */
+
+.mark3d__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 420px;
+  border: 1px solid var(--ink-soft);
+  background: #0b0b0a;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.mark3d__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.mark3d__stage canvas:active {
+  cursor: grabbing;
+}
+
+.mark3d__vr {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 11px 16px;
+  border: 1px solid var(--paper);
+  background: rgba(17, 17, 16, 0.72);
+  color: var(--paper);
+  cursor: pointer;
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0.1em;
+  transition: background 0.2s, color 0.2s;
+}
+
+.mark3d__vr:hover,
+.mark3d__vr:focus-visible {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* DESKTOP: copy a la izquierda, escenario a la derecha */
+
+@media (min-width: 801px) {
+  .mark3d {
+    padding: 90px 28px 96px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  .mark3d__copy h2 {
+    font-size: clamp(44px, 4.4vw, 72px);
+  }
+
+  .mark3d__copy p {
+    font-size: 14px;
+  }
+
+  .mark3d__stage {
+    aspect-ratio: 4 / 3;
+    max-height: 520px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark3d__vr {
+    transition: none;
+  }
+}

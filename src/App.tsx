@@ -8,6 +8,7 @@ import LogoInterlude from "./components/hero/LogoInterlude";
 import Lookbook from "./components/lookbook/Lookbook";
 import DropWaitlist from "./components/drop002/DropWaitlist";
 import VerifyPiece from "./components/verify/VerifyPiece";
+import Mark3D from "./components/mark3d/Mark3D";
 
 type Page = "home" | "shop" | "product" | "collections" | "about" | "cart" | "lookbook";
 type CartItem = { id: number; size: string; quantity: number; wash?: "original" | "vintage" | "sunFaded" };
@@ -526,6 +527,7 @@ function About() {
       </section>
       <section className="about__values"><div><span>01</span><h3>{t.aboutPage.individuality}</h3><p>{t.aboutPage.individualityText}</p></div><div><span>02</span><h3>{t.aboutPage.intention}</h3><p>{t.aboutPage.intentionText}</p></div><div><span>03</span><h3>{t.aboutPage.localCulture}</h3><p>{t.aboutPage.localCultureText}</p></div></section>
       <VerifyPiece />
+      <Mark3D />
     </main>
   );
 }

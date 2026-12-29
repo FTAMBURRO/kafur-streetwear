@@ -190,6 +190,27 @@
   letter-spacing: 0.1em;
 }
 
+/* Estados del formulario: posición real en la fila y errores de red */
+
+.drop002__done .drop002__position {
+  font: 500 13px/1.3 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--paper);
+  text-transform: uppercase;
+}
+
+.drop002__field button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.drop002__error {
+  margin: 0;
+  font: 500 10px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  color: #ff9b85;
+}
+
 /* DESKTOP: dos columnas — copy + countdown; form debajo ancho completo */
 
 @media (min-width: 801px) {

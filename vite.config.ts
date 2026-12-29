@@ -4,6 +4,27 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
 
 import siteConfiguration from './.figma/make/site.json'
+import { handleApi } from './server/api.mjs'
+
+// API de KAFUR (lista de espera + verificador): montada en dev y preview
+// con el mismo origen, sin CORS. En producción corre server/index.mjs.
+function kafurApi(): Plugin {
+  const mount = (server: { middlewares: { use: (fn: (req: any, res: any, next: (err?: unknown) => void) => void) => void } }) => {
+    server.middlewares.use((req, res, next) => {
+      handleApi(req, res)
+        .then((handled) => {
+          if (!handled) next()
+        })
+        .catch(next)
+    })
+  }
+
+  return {
+    name: 'kafur-api',
+    configureServer: mount,
+    configurePreviewServer: mount,
+  }
+}
 
 
 // Vite config — https://vitejs.dev/config/
@@ -24,6 +45,7 @@ react(),
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
+      kafurApi(),
     ],
     resolve: {
       alias: {
