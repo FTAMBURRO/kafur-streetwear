@@ -1,0 +1,530 @@
+import { useEffect, useRef, useState } from "react";
+import { Renderer, Camera, Transform, Program, Mesh, Geometry, Color, Texture } from "ogl";
+import type { OGLRenderingContext } from "ogl";
+import type { Product } from "../../catalogue";
+import { useLanguage } from "../../i18n";
+import { feedback } from "../../feedback";
+import "./tee3d.css";
+
+/**
+ * LA REMERA EN 3D — visor WebGL de la pieza en la ficha de producto.
+ *
+ * - Silueta de remera generada por código: polígono (cuello, mangas,
+ *   bajada) triangulado con ear-clipping y extruido; costura del cuello
+ *   como banda aparte con profundidad mayor (rib).
+ * - Estampa procedural en el frente: canvas con la chispa KAFUR + código
+ *   y nombre de la pieza; el color de la tela sale del `swatch` real.
+ * - El filtro de lavado (original/vintage/sunFaded) tiñe la tela en vivo
+ *   con interpolación — misma semántica que los filtros CSS de la foto.
+ * - Arrastre con inercia + auto-rotación, pausa fuera de pantalla y
+ *   `prefers-reduced-motion`. Sin WebGL: fallback a la foto.
+ */
+
+type Wash = "original" | "vintage" | "sunFaded";
+
+type Pt = [number, number];
+
+const VERTEX = /* glsl */ `
+attribute vec3 position;
+attribute vec3 normal;
+attribute vec2 uv;
+uniform mat4 modelViewMatrix;
+uniform mat4 projectionMatrix;
+uniform mat3 normalMatrix;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vViewPos;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vViewPos = mv.xyz;
+  vNormal = normalMatrix * normal;
+  vUv = uv;
+  gl_Position = projectionMatrix * mv;
+}
+`;
+
+const FRAGMENT = /* glsl */ `
+precision highp float;
+uniform sampler2D uMap;
+uniform vec3 uBase;
+uniform vec3 uRim;
+varying vec2 vUv;
+varying vec3 vNormal;
+varying vec3 vViewPos;
+void main() {
+  vec3 n = normalize(vNormal);
+  vec3 viewDir = normalize(-vViewPos);
+  if (dot(n, viewDir) < 0.0) n = -n;
+  vec3 lightDir = normalize(vec3(0.45, 0.75, 0.55));
+  float diffuse = max(dot(n, lightDir), 0.0);
+  float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 2.4);
+  vec4 ink = texture2D(uMap, vUv);
+  vec3 fabric = uBase * (0.34 + 0.72 * diffuse);
+  vec3 print = ink.rgb * (0.55 + 0.62 * diffuse);
+  vec3 color = mix(fabric, print, ink.a);
+  color += uRim * fresnel * 0.5;
+  // Grano de tejido: rompe el plano perfecto sin assets.
+  float grain = fract(sin(dot(floor(vUv * 720.0), vec2(12.9898, 78.233))) * 43758.5453);
+  color *= 0.965 + 0.05 * grain;
+  gl_FragColor = vec4(color, 1.0);
+}
+`;
+
+/* ------------------------------------------------------------------ */
+/* Silueta: polígono simple (CCW) — cuello, hombros, mangas, bajada    */
+/* ------------------------------------------------------------------ */
+
+const OUTLINE: Pt[] = [
+  [-0.17, 1.0], // cuello izquierdo
+  [-0.44, 1.02], // punta de hombro
+  [-1.02, 0.74], // mangas: borde superior exterior
+  [-1.1, 0.4], // esquina exterior
+  [-0.72, 0.26], // rango de manga (interior)
+  [-0.53, 0.44], // axila
+  [-0.57, -0.1], // costado
+  [-0.6, -1.0], // bajada izquierda
+  [-0.58, -1.04], // dobladillo
+  [0.58, -1.04],
+  [0.6, -1.0],
+  [0.57, -0.1],
+  [0.53, 0.44], // axila derecha
+  [0.72, 0.26],
+  [1.1, 0.4],
+  [1.02, 0.74],
+  [0.44, 1.02],
+  [0.17, 1.0], // cuello derecho
+  [0.15, 0.93], // escote (vuelta derecha → izquierda)
+  [0.08, 0.87],
+  [0.0, 0.85],
+  [-0.08, 0.87],
+  [-0.15, 0.93],
+];
+
+/** Banda del cuello: la curva del escote desplazada hacia arriba. */
+function collarBand(): Pt[] {
+  const neck: Pt[] = [
+    [0.17, 1.0],
+    [0.15, 0.93],
+    [0.08, 0.87],
+    [0.0, 0.85],
+    [-0.08, 0.87],
+    [-0.15, 0.93],
+    [-0.17, 1.0],
+  ];
+  const outer: Pt[] = neck.map(([x, y]) => [x, y + 0.055] as Pt);
+  return [...neck, ...outer.reverse()];
+}
+
+const signedArea = (poly: Pt[]) => {
+  let area = 0;
+  for (let i = 0; i < poly.length; i += 1) {
+    const [x0, y0] = poly[i];
+    const [x1, y1] = poly[(i + 1) % poly.length];
+    area += x0 * y1 - x1 * y0;
+  }
+  return area / 2;
+};
+
+/** Ear-clipping: triangula cualquier polígono simple (concavo incluido). */
+function earclip(raw: Pt[]): number[] {
+  const poly = signedArea(raw) < 0 ? [...raw].reverse() : raw;
+  const n = poly.length;
+  const idx: number[] = Array.from({ length: n }, (_, i) => i);
+  const out: number[] = [];
+  const cross = (a: Pt, b: Pt, c: Pt) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inside = (p: Pt, a: Pt, b: Pt, c: Pt) =>
+    cross(a, b, p) >= -1e-9 && cross(b, c, p) >= -1e-9 && cross(c, a, p) >= -1e-9;
+
+  let i = 0;
+  let guard = 0;
+  while (idx.length > 3 && guard < n * n) {
+    guard += 1;
+    const len = idx.length;
+    const i0 = (i - 1 + len) % len;
+    const i1 = i % len;
+    const i2 = (i + 1) % len;
+    const a = poly[idx[i0]];
+    const b = poly[idx[i1]];
+    const c = poly[idx[i2]];
+    const convex = cross(a, b, c) > 1e-9;
+    let blocked = false;
+    if (convex) {
+      for (const k of idx) {
+        if (k === idx[i0] || k === idx[i1] || k === idx[i2]) continue;
+        if (inside(poly[k], a, b, c)) {
+          blocked = true;
+          break;
+        }
+      }
+    }
+    if (convex && !blocked) {
+      out.push(idx[i0], idx[i1], idx[i2]);
+      idx.splice(i1, 1);
+      i = 0;
+    } else {
+      i = (i + 1) % idx.length;
+    }
+  }
+  if (idx.length === 3) out.push(idx[0], idx[1], idx[2]);
+  return out;
+}
+
+/** Bounding box de la silueta → UV normalizado (0..1) del frente. */
+const BBOX = { minX: -1.1, maxX: 1.1, minY: -1.04, maxY: 1.02 };
+const toUV = (p: Pt): [number, number] => [
+  (p[0] - BBOX.minX) / (BBOX.maxX - BBOX.minX),
+  (p[1] - BBOX.minY) / (BBOX.maxY - BBOX.minY),
+];
+/** UV "vacío" (esquina transparente del canvas) para dorado, costuras y cuello. */
+const EMPTY_UV: [number, number] = [0.02, 0.02];
+
+function extrude(gl: OGLRenderingContext, raw: Pt[], halfDepth: number, textured: boolean) {
+  const poly = signedArea(raw) < 0 ? [...raw].reverse() : raw;
+  const tris = earclip(poly);
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const uvs: number[] = [];
+
+  const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, uv: [number, number]) => {
+    positions.push(x, y, z);
+    normals.push(nx, ny, nz);
+    uvs.push(uv[0], uv[1]);
+  };
+
+  // Frente (+z): la estampa vive acá.
+  for (let k = 0; k < tris.length; k += 3) {
+    for (const t of [tris[k], tris[k + 1], tris[k + 2]]) {
+      const p = poly[t];
+      vert(p[0], p[1], halfDepth, 0, 0, 1, textured ? toUV(p) : EMPTY_UV);
+    }
+  }
+  // Dorado (-z): UV vacío, igual que las costuras.
+  for (let k = 0; k < tris.length; k += 3) {
+    for (const t of [tris[k + 2], tris[k + 1], tris[k]]) {
+      const p = poly[t];
+      vert(p[0], p[1], -halfDepth, 0, 0, -1, EMPTY_UV);
+    }
+  }
+  // Costuras: normal plana por arista (polígono CCW → afuera = (dy, -dx)).
+  for (let i = 0; i < poly.length; i += 1) {
+    const [x0, y0] = poly[i];
+    const [x1, y1] = poly[(i + 1) % poly.length];
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = dy / len;
+    const ny = -dx / len;
+    vert(x0, y0, halfDepth, nx, ny, 0, EMPTY_UV);
+    vert(x1, y1, halfDepth, nx, ny, 0, EMPTY_UV);
+    vert(x1, y1, -halfDepth, nx, ny, 0, EMPTY_UV);
+    vert(x0, y0, halfDepth, nx, ny, 0, EMPTY_UV);
+    vert(x1, y1, -halfDepth, nx, ny, 0, EMPTY_UV);
+    vert(x0, y0, -halfDepth, nx, ny, 0, EMPTY_UV);
+  }
+
+  return new Geometry(gl, {
+    position: { size: 3, data: new Float32Array(positions) },
+    normal: { size: 3, data: new Float32Array(normals) },
+    uv: { size: 2, data: new Float32Array(uvs) },
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Estampa procedural: chispa + código + nombre (canvas 512²)          */
+/* ------------------------------------------------------------------ */
+
+const luminance = (hex: string) => {
+  const value = hex.replace("#", "");
+  const r = parseInt(value.slice(0, 2), 16) / 255;
+  const g = parseInt(value.slice(2, 4), 16) / 255;
+  const b = parseInt(value.slice(4, 6), 16) / 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+};
+
+function drawTracked(ctx: CanvasRenderingContext2D, text: string, cx: number, y: number, tracking: number) {
+  const widths = [...text].map((ch) => ctx.measureText(ch).width);
+  const total = widths.reduce((sum, w) => sum + w, 0) + tracking * (text.length - 1);
+  let x = cx - total / 2;
+  [...text].forEach((ch, i) => {
+    ctx.fillText(ch, x, y);
+    x += widths[i] + tracking;
+  });
+}
+
+function buildGraphic(product: Product) {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  // Tinta según claridad de la tela: oscura en claras, acid en oscuras.
+  const ink = luminance(product.swatch) > 0.4 ? "#111110" : "#d8ff45";
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  // Chispa de 4 puntas (la misma geometría de la marca).
+  const cx = 256;
+  const cy = 148;
+  const outer = 76;
+  const inner = outer * 0.36;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i += 1) {
+    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const radius = i % 2 === 0 ? outer : inner;
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.font = "700 30px ui-monospace, SFMono-Regular, Menlo, monospace";
+  drawTracked(ctx, "KAFUR", cx, 274, 9);
+  ctx.font = "500 19px ui-monospace, SFMono-Regular, Menlo, monospace";
+  drawTracked(ctx, product.code, cx, 306, 4);
+  ctx.font = "400 14px ui-monospace, SFMono-Regular, Menlo, monospace";
+  drawTracked(ctx, product.name, cx, 332, 2.5);
+
+  return canvas;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lavado: misma semántica que los filtros CSS de la galería           */
+/* ------------------------------------------------------------------ */
+
+function hexToRgb(hex: string): [number, number, number] {
+  const value = hex.replace("#", "");
+  return [
+    parseInt(value.slice(0, 2), 16),
+    parseInt(value.slice(2, 4), 16),
+    parseInt(value.slice(4, 6), 16),
+  ];
+}
+
+/** CSS filters approx: sepia(a) → saturate(s) → contrast(c) → brightness(b). */
+function washRgb(hex: string, wash: Wash): [number, number, number] {
+  const [r0, g0, b0] = hexToRgb(hex);
+  if (wash === "original") return [r0 / 255, g0 / 255, b0 / 255];
+  const a = wash === "vintage" ? 0.42 : 0.24;
+  const sat = wash === "vintage" ? 0.78 : 0.62;
+  const contrast = wash === "vintage" ? 0.94 : 0.88;
+  const bright = wash === "vintage" ? 1.05 : 1.14;
+  const sepia = (r: number, g: number, b: number) => [
+    r * (1 - a) + (r * 0.393 + g * 0.769 + b * 0.189) * a,
+    g * (1 - a) + (r * 0.349 + g * 0.534 + b * 0.131) * a,
+    b * (1 - a) + (r * 0.272 + g * 0.534 + b * 0.197) * a,
+  ];
+  const [r1, g1, b1] = sepia(r0, g0, b0);
+  const lum = 0.299 * r1 + 0.587 * g1 + 0.114 * b1;
+  const [r2, g2, b2] = [r1, g1, b1].map((c) => lum + (c - lum) * sat);
+  const [r3, g3, b3] = [r2, g2, b2].map((c) => (c / 255 - 0.5) * contrast + 0.5);
+  return [
+    Math.min(1, r3 * bright),
+    Math.min(1, g3 * bright),
+    Math.min(1, b3 * bright),
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+
+function TeeViewer3D({ product, wash }: { product: Product; wash: Wash }) {
+  const { t } = useLanguage();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState(false);
+
+  // El efecto de WebGL corre una vez; el lavado cambia por refs.
+  const washRef = useRef(wash);
+  washRef.current = wash;
+  const targetRef = useRef<[number, number, number]>(washRgb(product.swatch, wash));
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    const canvas = canvasRef.current;
+    if (!stage || !canvas) return;
+    // Re-sincroniza el color objetivo si cambió la pieza (deps = product).
+    targetRef.current = washRgb(product.swatch, washRef.current);
+
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        width: stage.clientWidth || 320,
+        height: stage.clientHeight || 320,
+      });
+    } catch {
+      setFailed(true);
+      return; // sin WebGL: la ficha queda con la foto.
+    }
+    const gl = renderer.gl;
+    gl.clearColor(0, 0, 0, 0);
+    gl.disable(gl.CULL_FACE);
+    gl.enable(gl.DEPTH_TEST);
+
+    const camera = new Camera(gl, { fov: 36, aspect: (stage.clientWidth || 1) / (stage.clientHeight || 1) });
+
+    const scene = new Transform();
+    const graphic = buildGraphic(product);
+    const program = new Program(gl, {
+      vertex: VERTEX,
+      fragment: FRAGMENT,
+      cullFace: null,
+      uniforms: {
+        uMap: {
+          value: new Texture(gl, { image: graphic, generateMipmaps: false, minFilter: gl.LINEAR }),
+        },
+        uBase: { value: new Color(...targetRef.current) },
+        uRim: { value: new Color("#d8ff45") },
+      },
+    });
+
+    const group = new Transform();
+    group.setParent(scene);
+    const tee = new Mesh(gl, { geometry: extrude(gl, OUTLINE, 0.15, true), program });
+    tee.setParent(group);
+    const collar = new Mesh(gl, { geometry: extrude(gl, collarBand(), 0.17, false), program });
+    collar.setParent(group);
+
+    // --- resize: encuadre según aspecto (ficha mobile es retrato) ------
+    const resize = () => {
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (!width || !height) return;
+      renderer.setSize(width, height);
+      const aspect = width / height;
+      camera.perspective({ fov: 36, aspect });
+      camera.position.set(0, 0, aspect >= 1 ? 4.2 : 5.1);
+    };
+    resize();
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(stage);
+
+    // --- arrastre + inercia --------------------------------------------
+    let rotY = 0.42;
+    let rotX = -0.06;
+    let velY = 0;
+    let velX = 0;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    const clampTilt = (value: number) => Math.max(-0.9, Math.min(0.9, value));
+
+    const onPointerDown = (event: PointerEvent) => {
+      dragging = true;
+      velY = 0;
+      velX = 0;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      canvas.setPointerCapture(event.pointerId);
+      feedback.tap();
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging) return;
+      const dx = event.clientX - lastX;
+      const dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      rotY += dx * 0.008;
+      rotX = clampTilt(rotX + dy * 0.008);
+      velY = dx * 0.008;
+      velX = dy * 0.008;
+    };
+    const stopDrag = () => {
+      dragging = false;
+    };
+    canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+
+    // --- pausa fuera de pantalla / pestaña oculta -----------------------
+    let inView = true;
+    const syncRenderFlag = () => {
+      stage.dataset.rendering = inView && !document.hidden ? "1" : "0";
+    };
+    const intersectionObserver = new IntersectionObserver((entries) => {
+      inView = entries[0]?.isIntersecting ?? true;
+      syncRenderFlag();
+    });
+    intersectionObserver.observe(stage);
+    document.addEventListener("visibilitychange", syncRenderFlag);
+    syncRenderFlag();
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // --- bucle: auto-rotación + interpolación del lavado ---------------
+    let disposed = false;
+    let frame = 0;
+    let lastTime = performance.now();
+    const base = program.uniforms.uBase.value as unknown as Color;
+    const current: [number, number, number] = [...targetRef.current];
+    let lastWash = washRef.current;
+
+    const loop = (now: number) => {
+      frame = requestAnimationFrame(loop);
+      if (disposed) return;
+      const delta = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      if (!inView || document.hidden) return;
+
+      // Lavado nuevo → recalcular objetivo y perseguirlo suave.
+      if (washRef.current !== lastWash) {
+        lastWash = washRef.current;
+        targetRef.current = washRgb(product.swatch, lastWash);
+      }
+      const target = targetRef.current;
+      const ease = 1 - Math.pow(0.0018, delta); // ~99% en 0.6s
+      current[0] += (target[0] - current[0]) * ease;
+      current[1] += (target[1] - current[1]) * ease;
+      current[2] += (target[2] - current[2]) * ease;
+      base[0] = current[0];
+      base[1] = current[1];
+      base[2] = current[2];
+
+      if (!dragging) {
+        if (!reducedMotion) rotY += 0.34 * delta;
+        rotY += velY;
+        rotX = clampTilt(rotX + velX);
+        velY *= 0.95;
+        velX *= 0.95;
+        if (Math.abs(velY) < 0.0004) velY = 0;
+        if (Math.abs(velX) < 0.0004) velX = 0;
+      }
+      group.rotation.y = rotY;
+      group.rotation.x = rotX;
+      renderer.render({ scene, camera });
+    };
+    frame = requestAnimationFrame(loop);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      canvas.removeEventListener("pointerdown", onPointerDown);
+      canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerup", stopDrag);
+      canvas.removeEventListener("pointercancel", stopDrag);
+      intersectionObserver.disconnect();
+      resizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", syncRenderFlag);
+    };
+  }, [product]);
+
+  if (failed) return null;
+
+  return (
+    <div className="tee3d" ref={stageRef}>
+      <canvas ref={canvasRef} role="img" aria-label={t.product.hint3d} />
+      <span className="tee3d__hint">{t.product.hint3d}</span>
+    </div>
+  );
+}
+
+export default TeeViewer3D;

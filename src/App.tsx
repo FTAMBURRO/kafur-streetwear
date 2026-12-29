@@ -9,6 +9,7 @@ import Lookbook from "./components/lookbook/Lookbook";
 import DropWaitlist from "./components/drop002/DropWaitlist";
 import VerifyPiece from "./components/verify/VerifyPiece";
 import Mark3D from "./components/mark3d/Mark3D";
+import TeeViewer3D from "./components/tee3d/TeeViewer3D";
 
 type Page = "home" | "shop" | "product" | "collections" | "about" | "cart" | "lookbook";
 type CartItem = { id: number; size: string; quantity: number; wash?: "original" | "vintage" | "sunFaded" };
@@ -425,6 +426,7 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
   const [guideOpen, setGuideOpen] = useState(false);
   const [tab, setTab] = useState<"details" | "care" | "shipping">("details");
   const [wash, setWash] = useState<"original" | "vintage" | "sunFaded">("original");
+  const [view3d, setView3d] = useState(false);
   const name = productName(product.id, t);
   const color = productColor(product.id, t);
   const description = t.product.descriptionByCode[product.code] ?? "";
@@ -443,7 +445,18 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
   return (
     <main className="page product-detail">
       <div className="product-gallery" style={{ "--gallery-filter": washFilter } as React.CSSProperties}>
-        <figure className="product-gallery__primary"><img src={product.image} alt={`${name} — ${t.product.front.toLowerCase()}`} /><span>01 / {t.product.front}</span></figure>
+        <figure className="product-gallery__primary">
+          {view3d ? (
+            <TeeViewer3D key={product.id} product={product} wash={wash} />
+          ) : (
+            <img src={product.image} alt={`${name} — ${t.product.front.toLowerCase()}`} />
+          )}
+          <div className="gallery-toggle" role="group" aria-label={t.product.view3d}>
+            <button type="button" className={!view3d ? "is-active" : ""} aria-pressed={!view3d} onClick={() => { feedback.tap(); setView3d(false); }}>{t.product.viewPhoto}</button>
+            <button type="button" className={view3d ? "is-active" : ""} aria-pressed={view3d} onClick={() => { feedback.tap(); setView3d(true); }}>{t.product.view3d}</button>
+          </div>
+          <span>01 / {t.product.front}</span>
+        </figure>
         <figure><img src={product.alternate} alt={`${name} — ${t.product.fit.toLowerCase()}`} /><span>02 / {t.product.fit}</span></figure>
         <figure><img src={photos.editorial} alt={`${name} — ${t.product.detail.toLowerCase()}`} /><span>03 / {t.product.detail}</span></figure>
       </div>
