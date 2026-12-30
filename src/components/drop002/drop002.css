@@ -94,6 +94,34 @@
   letter-spacing: 0.14em;
 }
 
+/* Formatos: las remeras son el presente; arte y objetos, el horizonte. */
+
+.drop002__formats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.drop002__formats li {
+  padding: 8px 10px;
+  border: 1px dashed var(--ink-soft);
+  color: var(--grey);
+  font: 400 8px/1 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.drop002__formats li.is-now {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* Formulario: input + botón apilados, todo al alcance del pulgar */
 
 .drop002__join {

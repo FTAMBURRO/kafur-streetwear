@@ -98,6 +98,14 @@ function DropWaitlist() {
         ))}
       </div>
 
+      <ul className="drop002__formats" aria-label={t.drop002.formatsLabel}>
+        {t.drop002.formats.map((format, index) => (
+          <li key={format} className={index === 0 ? "is-now" : ""}>
+            {format}
+          </li>
+        ))}
+      </ul>
+
       <div className="drop002__join">
         {joined ? (
           <div className="drop002__done" role="status">

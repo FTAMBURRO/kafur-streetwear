@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { messages, type Language } from "../../i18n";
 import { useMagnetic } from "../motion/useMagnetic";
 import { useRevealRef } from "../motion/useReveal";
@@ -36,6 +36,17 @@ function CataloguePiece({
   const es = language === "es";
   const t = messages[language];
   const articleRef = useRevealRef<HTMLElement>(index * 90);
+  const [added, setAdded] = useState<string | null>(null);
+  const addedTimer = useRef(0);
+
+  useEffect(() => () => window.clearTimeout(addedTimer.current), []);
+
+  const quickAdd = (size: string) => {
+    onQuickAdd(piece.id, size);
+    setAdded(size);
+    window.clearTimeout(addedTimer.current);
+    addedTimer.current = window.setTimeout(() => setAdded(null), 950);
+  };
 
   // Tilt 3D + spotlight que sigue al puntero sobre la foto. Solo puntero fino,
   // sin reduced-motion; en touch la ficha queda quieta y táctil.
@@ -152,13 +163,13 @@ function CataloguePiece({
                 key={size}
                 type="button"
                 disabled={left <= 0}
-                className={left <= 0 ? "is-soldout" : ""}
-                onClick={() => onQuickAdd(piece.id, size)}
+                className={left <= 0 ? "is-soldout" : added === size ? "is-added" : ""}
+                onClick={() => quickAdd(size)}
                 data-cursor={es ? "SUMAR" : "ADD"}
                 aria-label={`${es ? "Agregar" : "Add"} ${piece.name} — ${t.cart.size} ${size}`}
               >
-                {size}
-                {left > 0 && left <= 3 ? <small>×{left}</small> : null}
+                {added === size ? "✓" : size}
+                {left > 0 && left <= 3 && added !== size ? <small>×{left}</small> : null}
               </button>
             );
           })}
@@ -192,6 +203,37 @@ export default function HomeCatalogue({
   const copy = messages[language].home;
   const headRef = useRevealRef<HTMLElement>();
   const allRef = useMagnetic<HTMLButtonElement>(0.07);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  // En mobile el catálogo es una barra horizontal con snap: sincronizamos el
+  // contador y los puntos con la pieza que queda centrada.
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const children = grid.children;
+      if (children.length < 2) return;
+      const step =
+        (children[1] as HTMLElement).offsetLeft - (children[0] as HTMLElement).offsetLeft;
+      if (step <= 0) return;
+      const index = Math.max(0, Math.min(items.length - 1, Math.round(grid.scrollLeft / step)));
+      setActive((current) => (current === index ? current : index));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    };
+    measure();
+    grid.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      grid.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [items.length]);
 
   return (
     <section className="kaf-catalogue" aria-labelledby="kaf-catalogue-title">
@@ -210,7 +252,19 @@ export default function HomeCatalogue({
         </div>
       </header>
 
-      <div className="kaf-catalogue__grid">
+      <div className="kaf-catalogue__swipe" aria-hidden="true">
+        <span>{copy.catalogueSwipe}</span>
+        <span className="kaf-catalogue__dots">
+          {items.map((piece, index) => (
+            <i key={piece.id} className={index === active ? "is-active" : ""} />
+          ))}
+        </span>
+        <b>
+          {String(active + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+        </b>
+      </div>
+
+      <div className="kaf-catalogue__grid" ref={gridRef}>
         {items.map((piece, index) => (
           <CataloguePiece
             key={piece.id}

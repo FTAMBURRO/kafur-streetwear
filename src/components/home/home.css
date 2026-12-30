@@ -529,6 +529,10 @@
   color: var(--grey);
 }
 
+.kaf-catalogue__swipe {
+  display: none;
+}
+
 .kaf-catalogue__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1219,6 +1223,14 @@
   cursor: not-allowed;
 }
 
+.kaf-piece__sizes button.is-added {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 700;
+  z-index: 2;
+}
+
 .kaf-piece__sizes button.is-soldout:hover {
   background: transparent;
   border-color: var(--line);
@@ -1757,13 +1769,84 @@
     font-size: 9px;
   }
 
+  .kaf-catalogue__swipe {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    font: 500 8px/1 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+
+  .kaf-catalogue__swipe b {
+    margin-left: auto;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .kaf-catalogue__dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 4px;
+  }
+
+  .kaf-catalogue__dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--line);
+    transition:
+      width 0.25s ease,
+      background 0.25s ease;
+  }
+
+  .kaf-catalogue__dots i.is-active {
+    width: 16px;
+    border-radius: 999px;
+    background: var(--ink);
+  }
+
+  /* Catálogo mobile: barra horizontal con snap y peek de la próxima pieza. */
   .kaf-catalogue__grid {
-    grid-template-columns: 1fr;
-    gap: 46px;
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    margin-inline: -20px;
+    padding: 4px 20px 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 20px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .kaf-catalogue__grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kaf-piece {
+    flex: 0 0 84%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+  }
+
+  .kaf-piece .kaf-piece__buy {
+    margin-top: auto;
+    padding-top: 12px;
   }
 
   .kaf-piece:nth-child(2n) {
     margin-top: 0;
+  }
+
+  .kaf-piece .kaf-piece__media {
+    aspect-ratio: 4 / 4.7;
   }
 
   .kaf-piece__row h3 {
@@ -1771,7 +1854,7 @@
   }
 
   .kaf-catalogue__all {
-    margin-top: 52px;
+    margin-top: 34px;
     min-height: 62px;
     padding: 0 18px;
     font-size: 9px;
@@ -2054,7 +2137,8 @@
 
   .kaf-quiz__options button,
   .kaf-live,
-  .kaf-quiz__progress span {
+  .kaf-quiz__progress span,
+  .kaf-catalogue__dots i {
     transition: none;
   }
 }

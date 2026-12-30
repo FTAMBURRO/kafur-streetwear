@@ -15,6 +15,8 @@ import HomeCatalogue, { type CatalogueItem } from "./components/home/HomeCatalog
 import ManifestoReveal from "./components/home/ManifestoReveal";
 import SloganTape from "./components/home/SloganTape";
 import KafSeal from "./components/home/KafSeal";
+import MobileDock from "./components/home/MobileDock";
+import { FREE_SHIPPING_THRESHOLD } from "./commerce";
 import KafEye from "./components/mark/KafEye";
 import LookQuiz from "./components/home/LookQuiz";
 import LiveDrop from "./components/home/LiveDrop";
@@ -166,6 +168,11 @@ function Header({
     setMenuOpen(false);
   };
 
+  useEffect(() => {
+    document.body.classList.toggle("kaf-menu-open", menuOpen);
+    return () => document.body.classList.remove("kaf-menu-open");
+  }, [menuOpen]);
+
   return (
     <>
       <header className="header">
@@ -196,7 +203,7 @@ function Header({
               {!soundOn && <path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
             </svg>
           </button>
-          <button className="bag-link" onClick={openCart}>{t.nav.bag} <span>[{cartCount}]</span></button>
+          <button className="bag-link" onClick={openCart}>{t.nav.bag} <span key={cartCount} className="bag-count">[{cartCount}]</span></button>
           <button
             className="language-switch"
             type="button"
@@ -437,7 +444,7 @@ function Home({
 }: {
   navigate: (page: Page) => void;
   openProduct: (id: number) => void;
-  addToCart: (productId: number, size: string) => void;
+  addToCart: (id: number, size: string, wash?: CartItem["wash"], opts?: { openDrawer?: boolean }) => void;
   cart: CartItem[];
 }) {
   const { language, t } = useLanguage();
@@ -491,7 +498,7 @@ function Home({
         items={catalogueItems}
         onSelect={(index) => openProduct(products[index].id)}
         onAll={() => navigate("shop")}
-        onQuickAdd={addToCart}
+        onQuickAdd={(id, size) => addToCart(id, size, undefined, { openDrawer: false })}
         remaining={remaining}
       />
 
@@ -524,7 +531,7 @@ function Shop({
   addToCart,
 }: {
   openProduct: (id: number) => void;
-  addToCart: (id: number, size: string) => void;
+  addToCart: (id: number, size: string, wash?: CartItem["wash"], opts?: { openDrawer?: boolean }) => void;
 }) {
   const { t } = useLanguage();
   const [filterOpen, setFilterOpen] = useState(false);
@@ -624,7 +631,7 @@ function Shop({
             catalog
             saved={saved.includes(product.code)}
             onSave={() => toggleSave(product.code)}
-            onAdd={(size) => addToCart(product.id, size)}
+            onAdd={(size) => addToCart(product.id, size, undefined, { openDrawer: false })}
             onSelect={() => openProduct(product.id)}
           />
         ))}
@@ -638,6 +645,8 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
   const { language, t } = useLanguage();
   const [size, setSize] = useState("M");
   const [guideOpen, setGuideOpen] = useState(false);
+  const [fitHeight, setFitHeight] = useState<number | null>(null);
+  const [fitCut, setFitCut] = useState<"oversize" | "justo" | null>(null);
   const [tab, setTab] = useState<"details" | "care" | "shipping">("details");
   const [wash, setWash] = useState<"original" | "vintage" | "sunFaded">("original");
   const [view3d, setView3d] = useState(false);
@@ -645,6 +654,12 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
   const color = productColor(product.id, t);
   const description = t.product.descriptionByCode[product.code] ?? "";
   const tabContent = { details: t.product.detailsList, care: t.product.careList, shipping: t.product.shipList }[tab];
+  /** Fit finder: talle base por altura + una talla si busca calce oversize, una menos si lo quiere más justo. */
+  const fitIndex =
+    fitHeight !== null && fitCut !== null
+      ? Math.min(3, Math.max(0, fitHeight + (fitCut === "oversize" ? 1 : 0) - (fitCut === "justo" ? 1 : 0)))
+      : null;
+  const suggestedSize = fitIndex === null ? null : SIZES[fitIndex];
   /** Preview en vivo: cada lavado es un filtro CSS distinto sobre la galería. */
   const washFilter = {
     original: "saturate(.8)",
@@ -657,6 +672,7 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
     { key: "sunFaded" as const, label: t.wash.sunFaded },
   ];
   return (
+    <>
     <main className="page product-detail">
       <div className="product-gallery" style={{ "--gallery-filter": washFilter } as React.CSSProperties}>
         <figure className="product-gallery__primary">
@@ -702,7 +718,78 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
         </div>
         <div className="size-heading"><span>{t.product.size}</span><button onClick={() => setGuideOpen(!guideOpen)}>{t.product.sizeGuide} ↗</button></div>
         <div className="sizes">{["S", "M", "L", "XL"].map((item) => <button key={item} className={size === item ? "active" : ""} onClick={() => { feedback.tap(); setSize(item); }}>{item}</button>)}</div>
-        {guideOpen && <div className="size-guide"><span>{t.product.fit}</span><p>S 54cm / M 57cm / L 60cm / XL 63cm</p></div>}
+        {guideOpen && (
+          <div className="size-guide">
+            <div className="size-guide__head">
+              <span>{t.product.fitFinder}</span>
+              <p>
+                {t.product.fit} · S 54cm / M 57cm / L 60cm / XL 63cm
+              </p>
+            </div>
+            <div className="size-guide__step">
+              <small>{t.product.fitHeight}</small>
+              <div className="size-guide__opts">
+                {t.product.fitHeights.map((label, index) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className={fitHeight === index ? "is-active" : ""}
+                    aria-pressed={fitHeight === index}
+                    onClick={() => {
+                      feedback.tap();
+                      setFitHeight(index);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="size-guide__step">
+              <small>{t.product.fitPreference}</small>
+              <div className="size-guide__opts size-guide__opts--two">
+                <button
+                  type="button"
+                  className={fitCut === "oversize" ? "is-active" : ""}
+                  aria-pressed={fitCut === "oversize"}
+                  onClick={() => {
+                    feedback.tap();
+                    setFitCut("oversize");
+                  }}
+                >
+                  {t.product.fitOversize}
+                </button>
+                <button
+                  type="button"
+                  className={fitCut === "justo" ? "is-active" : ""}
+                  aria-pressed={fitCut === "justo"}
+                  onClick={() => {
+                    feedback.tap();
+                    setFitCut("justo");
+                  }}
+                >
+                  {t.product.fitJusto}
+                </button>
+              </div>
+            </div>
+            {suggestedSize && (
+              <div className="size-guide__result" role="status">
+                <span>
+                  {t.product.fitResult} <b>{suggestedSize}</b>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    feedback.tap();
+                    setSize(suggestedSize);
+                  }}
+                >
+                  {t.product.fitApply} {suggestedSize} →
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         <Button onClick={() => onAdd(size, wash)} wide>{t.product.addToBag} — {money(product.price, language)}</Button>
         <div className="product-tabs">
           <div className="product-tabs__nav" role="tablist">
@@ -717,6 +804,18 @@ function ProductDetail({ product, onAdd }: { product: (typeof products)[number];
         <p className="product-notes__origin">{t.product.origin}</p>
       </aside>
     </main>
+    <div className="product-sticky">
+      <div className="product-sticky__info">
+        <small>
+          {name} · {t.cart.size} {size}
+        </small>
+        <strong>{money(product.price, language)}</strong>
+      </div>
+      <button type="button" className="product-sticky__cta" onClick={() => onAdd(size, wash)}>
+        {t.product.addToBag} <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+    </>
   );
 }
 
@@ -771,6 +870,8 @@ function CartContents({
   const { language, t } = useLanguage();
   const quantity = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.quantity * (products.find((p) => p.id === item.id)?.price ?? 0), 0);
+  const freeLeft = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const shippingProgress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
   if (!cart.length) return <div className="empty-cart"><h2>{t.cart.emptyTitle}</h2><p>{t.cart.emptyText}</p><Button onClick={() => navigate("shop")}>{t.cart.explore}</Button></div>;
   return (
     <div className="cart-content">
@@ -784,7 +885,24 @@ function CartContents({
           </div>
         );
       })}
-      <div className="cart-summary"><div><span>{t.cart.subtotal}</span><strong>{money(subtotal, language)}</strong></div><p>{t.cart.shippingCalculated}</p><Button wide>{t.cart.checkout}</Button></div>
+      <div className="cart-summary">
+        <div className={`ship-meter ${freeLeft === 0 ? "is-free" : ""}`}>
+          <div className="ship-meter__row">
+            <span>
+              {freeLeft === 0
+                ? t.shipping.free
+                : t.shipping.left.replace("{amount}", money(freeLeft, language))}
+            </span>
+            <strong>{freeLeft === 0 ? "✓" : `${shippingProgress}%`}</strong>
+          </div>
+          <div className="ship-meter__track" aria-hidden="true">
+            <i style={{ width: `${shippingProgress}%` }} />
+          </div>
+        </div>
+        <div><span>{t.cart.subtotal}</span><strong>{money(subtotal, language)}</strong></div>
+        {freeLeft > 0 && <p>{t.cart.shippingCalculated}</p>}
+        <Button wide>{t.cart.checkout}</Button>
+      </div>
     </div>
   );
 }
@@ -795,23 +913,73 @@ function CartDrawer({
   cart,
   updateQuantity,
   navigate,
+  openProduct,
 }: {
   open: boolean;
   close: () => void;
   cart: CartItem[];
   updateQuantity: (id: number, size: string, quantity: number, wash?: CartItem["wash"]) => void;
   navigate: (page: Page) => void;
+  openProduct: (id: number) => void;
 }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const quantity = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const suggestions = cart.length ? products.filter((p) => !cart.some((item) => item.id === p.id)) : [];
   return (
     <div className={`drawer-shell ${open ? "open" : ""}`} aria-hidden={!open}>
-      <button className="drawer-backdrop" onClick={close} aria-label={t.cart.close} />
+      <button className="drawer-backdrop" onClick={close} aria-label={t.cart.close} tabIndex={open ? 0 : -1} />
       <aside className="cart-drawer">
         <div className="drawer-heading"><h2>{t.cart.heading} [{quantity}]</h2><button onClick={close}>{t.cart.close} ×</button></div>
+        {!!suggestions.length && (
+          <div className="cart-upsell">
+            <span className="cart-upsell__label">{t.cart.completeDrop}</span>
+            <div className="cart-upsell__row">
+              {suggestions.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="cart-upsell__item"
+                  onClick={() => {
+                    close();
+                    openProduct(p.id);
+                  }}
+                >
+                  <img src={p.image} alt="" />
+                  <span>
+                    <strong>{productName(p.id, t)}</strong>
+                    <small>{money(p.price, language)} · +</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <CartContents cart={cart} updateQuantity={updateQuantity} navigate={(page) => { close(); navigate(page); }} />
         {!!cart.length && <button className="view-bag" onClick={() => { close(); navigate("cart"); }}>{t.cart.viewFull} →</button>}
       </aside>
+    </div>
+  );
+}
+
+function AddToast({ toast, onOpen }: { toast: { id: number; size: string } | null; onOpen: () => void }) {
+  const { t } = useLanguage();
+  const product = toast ? products.find((p) => p.id === toast.id) ?? products[0] : null;
+  return (
+    <div className={`kaf-toast ${toast ? "is-visible" : ""}`} role="status" aria-live="polite" aria-hidden={!toast}>
+      {product && toast && (
+        <>
+          <img src={product.image} alt="" />
+          <span className="kaf-toast__copy">
+            <small>{t.toast.added}</small>
+            <strong>
+              {productName(product.id, t)} · {t.cart.size} {toast.size}
+            </strong>
+          </span>
+          <button type="button" className="kaf-toast__cta" onClick={onOpen}>
+            {t.toast.view} <span aria-hidden="true">→</span>
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -847,6 +1015,8 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(1);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState<{ id: number; size: string } | null>(null);
+  const toastTimerRef = useRef(0);
   const [curtain, setCurtain] = useState<{ phase: CurtainPhase; label: string }>({ phase: "idle", label: "" });
   const pageRef = useRef(page);
   const selectedRef = useRef(selectedId);
@@ -855,7 +1025,12 @@ export default function App() {
   pageRef.current = page;
   selectedRef.current = selectedId;
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
+  const cartSubtotal = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity * (products.find((p) => p.id === item.id)?.price ?? 0), 0),
+    [cart],
+  );
   const t = messages[language];
+  const fromPrice = money(Math.min(...products.map((product) => product.price)), language);
 
   useEffect(() => {
     window.localStorage.setItem("kafur-language", language);
@@ -866,6 +1041,7 @@ export default function App() {
     () => () => {
       timersRef.current.forEach((id) => window.clearTimeout(id));
       timersRef.current = [];
+      window.clearTimeout(toastTimerRef.current);
     },
     [],
   );
@@ -878,6 +1054,7 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   };
   const transition = (label: string, apply: () => void) => {
+    setToast(null);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       apply();
       jumpTop();
@@ -931,7 +1108,11 @@ export default function App() {
       setPage("product");
     });
   };
-  const addToCart = (id: number, size: string, wash?: CartItem["wash"]) => {
+  const openBag = () => {
+    setToast(null);
+    setCartOpen(true);
+  };
+  const addToCart = (id: number, size: string, wash?: CartItem["wash"], opts?: { openDrawer?: boolean }) => {
     feedback.add();
     setCart((prev) => {
       const index = prev.findIndex((item) => item.id === id && item.size === size && item.wash === wash);
@@ -942,7 +1123,25 @@ export default function App() {
       }
       return [...prev, { id, size, quantity: 1, wash }];
     });
-    setCartOpen(true);
+    if (opts?.openDrawer === false) {
+      // Compra rápida sin secuestrar la navegación: aviso breve + dock actualizado.
+      setToast({ id, size });
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = window.setTimeout(() => setToast(null), 3600);
+    } else {
+      setToast(null);
+      setCartOpen(true);
+    }
+  };
+  const chooseFromDock = () => {
+    const selector = page === "home" ? ".kaf-catalogue" : ".product-grid--catalogue";
+    const node = document.querySelector<HTMLElement>(selector);
+    if (!node) {
+      navigate("shop");
+      return;
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
   const updateQuantity = (id: number, size: string, quantity: number, wash?: CartItem["wash"]) =>
     setCart((prev) =>
@@ -956,7 +1155,7 @@ export default function App() {
       <div className="app">
         <div className="site-chrome">
           <Announcement />
-          <Header page={page} cartCount={cartCount} navigate={navigate} openCart={() => setCartOpen(true)} />
+          <Header page={page} cartCount={cartCount} navigate={navigate} openCart={openBag} />
         </div>
         <ScrollProgress key={page} />
         {page === "home" && <Home navigate={navigate} openProduct={openProduct} addToCart={addToCart} cart={cart} />}
@@ -967,8 +1166,31 @@ export default function App() {
         {page === "about" && <About />}
         {page === "cart" && <CartPage cart={cart} updateQuantity={updateQuantity} navigate={navigate} />}
         <Footer />
-        <LiveDrop language={language} products={products} onOpen={openProduct} hidden={cartOpen || page === "cart"} />
-        <CartDrawer open={cartOpen} close={() => setCartOpen(false)} cart={cart} updateQuantity={updateQuantity} navigate={navigate} />
+        <LiveDrop language={language} products={products} onOpen={openProduct} hidden={cartOpen || page === "cart" || !!toast} />
+        <AddToast
+          toast={toast}
+          onOpen={() => {
+            setToast(null);
+            setCartOpen(true);
+          }}
+        />
+        <MobileDock
+          page={page}
+          cartCount={cartCount}
+          subtotal={cartSubtotal}
+          fromPrice={fromPrice}
+          hidden={cartOpen}
+          onChoose={chooseFromDock}
+          onBag={openBag}
+        />
+        <CartDrawer
+          open={cartOpen}
+          close={() => setCartOpen(false)}
+          cart={cart}
+          updateQuantity={updateQuantity}
+          navigate={navigate}
+          openProduct={openProduct}
+        />
         <PageCurtain phase={curtain.phase} label={curtain.label} />
         <PlayCursor />
       </div>
