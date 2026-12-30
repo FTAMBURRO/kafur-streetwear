@@ -254,6 +254,8 @@
 }
 
 .drop-lookbook__cta {
+  --mx: 0px;
+  --my: 0px;
   position: relative;
   display: inline-flex;
   align-items: stretch;
@@ -264,6 +266,7 @@
   color: var(--ink);
   cursor: pointer;
   overflow: hidden;
+  transform: translate3d(var(--mx), var(--my), 0);
   box-shadow: 0 20px 40px -28px rgba(10, 10, 9, 0.6);
   transition:
     transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -305,7 +308,7 @@
 }
 
 .drop-lookbook__cta:hover {
-  transform: translateY(-2px);
+  transform: translate3d(var(--mx), calc(var(--my) - 2px), 0);
   box-shadow: 0 26px 46px -26px rgba(10, 10, 9, 0.55);
 }
 
@@ -323,7 +326,7 @@
 }
 
 .drop-lookbook__cta:active {
-  transform: translateY(0) scale(0.985);
+  transform: translate3d(var(--mx), var(--my), 0) scale(0.985);
 }
 
 .drop-lookbook__cta:focus-visible {
@@ -457,6 +460,11 @@
   .drop-lookbook__cta::before,
   .drop-lookbook__cta > span {
     transition: none;
+  }
+
+  .drop-lookbook__cta,
+  .drop-lookbook__cta:hover {
+    transform: none;
   }
 
   .drop-lookbook__media,

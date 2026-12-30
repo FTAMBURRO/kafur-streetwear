@@ -27,6 +27,7 @@ type Messages = {
   taglines: { observation: string; eyes: string; afterimage: string; divine: string };
   quiz: { eyebrow: string; title: string; emphasis: string; intro: string; q1: string; q1a: string; q1b: string; q2: string; q2a: string; q2b: string; step: string; resultLabel: string; cta: string; retry: string };
   live: { now: string; dismiss: string; items: { text: string; meta: string; product: number }[] };
+  transition: { home: string; product: string };
 };
 
 export const messages: Record<Language, Messages> = {
@@ -70,6 +71,7 @@ export const messages: Record<Language, Messages> = {
       { text: "OBSERVACIÓN acaba de salir para Caballito.", meta: "TALLE XL · HACE 8 MIN", product: 1 },
       { text: "TODOS MIRAN A LA NADA viaja a Rosario.", meta: "TALLE M · HACE 11 MIN", product: 2 },
     ] },
+    transition: { home: "INICIO", product: "PRODUCTO" },
   },
   en: {
     announcement: { shipping: "SHIPPING WITHIN ARGENTINA", installments: "3 INTEREST-FREE PAYMENTS", drop: "DROP 001 — AVAILABLE NOW", location: "BUENOS AIRES / 2025", countdown: "DROP 001 CLOSES IN" },
@@ -111,6 +113,7 @@ export const messages: Record<Language, Messages> = {
       { text: "OBSERVATION just shipped to Caballito.", meta: "SIZE XL · 8 MIN AGO", product: 1 },
       { text: "ALL EYES ON NOTHING is on its way to Rosario.", meta: "SIZE M · 11 MIN AGO", product: 2 },
     ] },
+    transition: { home: "HOME", product: "PRODUCT" },
   },
 };
 

@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { messages, type Language } from "../../i18n";
+import { useMagnetic } from "../motion/useMagnetic";
 import { useRevealRef } from "../motion/useReveal";
 import "./home.css";
 
@@ -34,6 +36,81 @@ function CataloguePiece({
   const es = language === "es";
   const t = messages[language];
   const articleRef = useRevealRef<HTMLElement>(index * 90);
+
+  // Tilt 3D + spotlight que sigue al puntero sobre la foto. Solo puntero fino,
+  // sin reduced-motion; en touch la ficha queda quieta y táctil.
+  useEffect(() => {
+    const el = articleRef.current;
+    if (!el) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const media = el.querySelector<HTMLElement>(".kaf-piece__media");
+    if (!media) return;
+
+    let raf = 0;
+    let active = false;
+    let rx = 0;
+    let ry = 0;
+    let px = 50;
+    let py = 45;
+    let trx = 0;
+    let try_ = 0;
+    let tpx = 50;
+    let tpy = 45;
+
+    const paint = () => {
+      rx += (trx - rx) * 0.13;
+      ry += (try_ - ry) * 0.13;
+      px += (tpx - px) * 0.2;
+      py += (tpy - py) * 0.2;
+      media.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+      media.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+      media.style.setProperty("--px", `${px.toFixed(1)}%`);
+      media.style.setProperty("--py", `${py.toFixed(1)}%`);
+      const settled =
+        Math.abs(trx - rx) < 0.04 &&
+        Math.abs(try_ - ry) < 0.04 &&
+        Math.abs(tpx - px) < 0.15 &&
+        Math.abs(tpy - py) < 0.15;
+      raf = settled && !active ? 0 : requestAnimationFrame(paint);
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const rect = media.getBoundingClientRect();
+      const nx = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+      const ny = Math.min(Math.max((event.clientY - rect.top) / rect.height, 0), 1);
+      trx = (0.5 - ny) * 7;
+      try_ = (nx - 0.5) * 8;
+      tpx = nx * 100;
+      tpy = ny * 100;
+      active = true;
+      el.classList.add("is-tilting");
+      schedule();
+    };
+    const onLeave = () => {
+      active = false;
+      trx = 0;
+      try_ = 0;
+      el.classList.remove("is-tilting");
+      schedule();
+    };
+
+    media.addEventListener("pointermove", onMove);
+    media.addEventListener("pointerleave", onLeave);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      media.removeEventListener("pointermove", onMove);
+      media.removeEventListener("pointerleave", onLeave);
+      el.classList.remove("is-tilting");
+      media.style.removeProperty("--rx");
+      media.style.removeProperty("--ry");
+      media.style.removeProperty("--px");
+      media.style.removeProperty("--py");
+    };
+  }, [articleRef]);
 
   return (
     <article className="kaf-piece" ref={articleRef}>
@@ -114,6 +191,7 @@ export default function HomeCatalogue({
   const es = language === "es";
   const copy = messages[language].home;
   const headRef = useRevealRef<HTMLElement>();
+  const allRef = useMagnetic<HTMLButtonElement>(0.07);
 
   return (
     <section className="kaf-catalogue" aria-labelledby="kaf-catalogue-title">
@@ -146,7 +224,7 @@ export default function HomeCatalogue({
         ))}
       </div>
 
-      <button type="button" className="kaf-catalogue__all" onClick={onAll}>
+      <button ref={allRef} type="button" className="kaf-catalogue__all" onClick={onAll}>
         <span>{copy.catalogueAll}</span>
         <span aria-hidden="true">↗</span>
       </button>

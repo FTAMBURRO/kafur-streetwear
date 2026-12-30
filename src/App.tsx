@@ -17,6 +17,7 @@ import SloganTape from "./components/home/SloganTape";
 import KafSeal from "./components/home/KafSeal";
 import LookQuiz from "./components/home/LookQuiz";
 import LiveDrop from "./components/home/LiveDrop";
+import PageCurtain, { type CurtainPhase } from "./components/motion/PageCurtain";
 import PlayCursor from "./components/motion/PlayCursor";
 import ScrollProgress from "./components/motion/ScrollProgress";
 import { useRevealRef } from "./components/motion/useReveal";
@@ -845,21 +846,89 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(1);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [curtain, setCurtain] = useState<{ phase: CurtainPhase; label: string }>({ phase: "idle", label: "" });
+  const pageRef = useRef(page);
+  const selectedRef = useRef(selectedId);
+  const busyRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+  pageRef.current = page;
+  selectedRef.current = selectedId;
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
   const t = messages[language];
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [page]);
   useEffect(() => {
     window.localStorage.setItem("kafur-language", language);
     document.documentElement.lang = language;
     document.title = language === "es" ? "KAFUR® — Diseño independiente de indumentaria. Buenos Aires" : "KAFUR® — Independent clothing design. Buenos Aires";
   }, [language]);
-  const navigate = (next: Page) => setPage(next);
+  useEffect(
+    () => () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    },
+    [],
+  );
+
+  // Transición de página tipo cortina: tapa, cambia de vista arriba del todo
+  // y se retira. Con reduced-motion es instantánea.
+  const jumpTop = () => {
+    // "instant" evita que el scroll-behavior: smooth del CSS anime el salto
+    // mientras la cortina tapa la página nueva.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  };
+  const transition = (label: string, apply: () => void) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      apply();
+      jumpTop();
+      timersRef.current.push(window.setTimeout(jumpTop, 0));
+      return;
+    }
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setCurtain({ phase: "cover", label });
+    const enter = window.setTimeout(() => {
+      apply();
+      jumpTop();
+      setCurtain((prev) => ({ ...prev, phase: "reveal" }));
+      // Repetir el salto después del commit de React cancela cualquier scroll
+      // suave que siguiera en vuelo de la página anterior.
+      const settle = window.setTimeout(jumpTop, 0);
+      timersRef.current.push(settle);
+      const leave = window.setTimeout(() => {
+        setCurtain((prev) => ({ ...prev, phase: "idle" }));
+        busyRef.current = false;
+      }, 560);
+      timersRef.current.push(leave);
+    }, 380);
+    timersRef.current.push(enter);
+  };
+  const pageLabel = (next: Page) =>
+    next === "home"
+      ? t.transition.home
+      : next === "product"
+        ? t.transition.product
+        : next === "shop"
+          ? t.nav.shop
+          : next === "lookbook"
+            ? t.nav.lookbook
+            : next === "collections"
+              ? t.nav.collections
+              : next === "about"
+                ? t.nav.about
+                : t.nav.bag;
+  const navigate = (next: Page) => {
+    if (next === pageRef.current) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    transition(pageLabel(next), () => setPage(next));
+  };
   const openProduct = (id: number) => {
-    setSelectedId(id);
-    setPage("product");
+    if (pageRef.current === "product" && selectedRef.current === id) return;
+    transition(pageLabel("product"), () => {
+      setSelectedId(id);
+      setPage("product");
+    });
   };
   const addToCart = (id: number, size: string, wash?: CartItem["wash"]) => {
     feedback.add();
@@ -899,6 +968,7 @@ export default function App() {
         <Footer />
         <LiveDrop language={language} products={products} onOpen={openProduct} hidden={cartOpen || page === "cart"} />
         <CartDrawer open={cartOpen} close={() => setCartOpen(false)} cart={cart} updateQuantity={updateQuantity} navigate={navigate} />
+        <PageCurtain phase={curtain.phase} label={curtain.label} />
         <PlayCursor />
       </div>
     </LanguageContext.Provider>

@@ -1,14 +1,17 @@
-import { useEffect, useMemo, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import { messages, type Language } from "../../i18n";
 import "./home.css";
 
 /**
  * Manifiesto que se lee al ritmo del scroll: el bloque queda clavado en
- * pantalla y las palabras pasan de gris a papel (las clave, en ember) a
- * medida que avanzás. Una barra fina marca cuánto falta.
+ * pantalla y las palabras pasan de gris a papel (las clave, en acento) con
+ * un leve desenfoque que se disuelve. El progreso se interpola para que la
+ * lectura tenga inercia 60fps. La palabra fantasma del fondo acompaña el
+ * scroll y la barra fina marca cuánto falta.
  */
 export default function ManifestoReveal({ language }: { language: Language }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLParagraphElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const copy = messages[language].home;
@@ -17,51 +20,81 @@ export default function ManifestoReveal({ language }: { language: Language }) {
 
   useEffect(() => {
     const section = sectionRef.current;
+    const stage = stageRef.current;
     const text = textRef.current;
     if (!section || !text) return;
     const spans = Array.from(text.querySelectorAll<HTMLElement>("span[data-word]"));
     if (!spans.length) return;
+    const bar = barRef.current;
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       spans.forEach((span) => {
         span.style.opacity = "1";
+        span.style.filter = "none";
+        span.style.transform = "none";
       });
-      if (barRef.current) barRef.current.style.transform = "scaleX(1)";
+      if (stage) stage.style.setProperty("--p", "0.5");
+      if (bar) bar.style.transform = "scaleX(1)";
       return;
     }
 
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const rect = section.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      const progress = Math.min(Math.max(-rect.top / Math.max(total, 1), 0), 1);
+    let raf = 0;
+    let current = 0;
+    let target = 0;
+
+    const apply = (progress: number) => {
       const count = spans.length;
       spans.forEach((span, index) => {
-        const start = (index / count) * 0.74;
-        const value = Math.min(Math.max((progress - start) / 0.14, 0), 1);
-        span.style.opacity = String(0.13 + 0.87 * value);
+        const start = (index / count) * 0.72;
+        const value = Math.min(Math.max((progress - start) / 0.16, 0), 1);
+        const eased = value * value * (3 - 2 * value);
+        span.style.opacity = (0.12 + 0.88 * eased).toFixed(3);
+        if (eased > 0.985) {
+          span.style.filter = "none";
+          span.style.transform = "none";
+        } else {
+          span.style.filter = `blur(${((1 - eased) * 5.5).toFixed(2)}px)`;
+          span.style.transform = `translate3d(0, ${((1 - eased) * 0.22).toFixed(3)}em, 0)`;
+        }
       });
-      if (barRef.current) barRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      if (stage) stage.style.setProperty("--p", progress.toFixed(4));
+      if (bar) bar.style.transform = `scaleX(${progress.toFixed(4)})`;
     };
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
+
+    const tick = () => {
+      raf = 0;
+      current += (target - current) * 0.16;
+      if (Math.abs(target - current) < 0.0008) current = target;
+      apply(current);
+      if (current !== target) raf = requestAnimationFrame(tick);
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+
+    const measure = () => {
+      const rect = section.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      target = Math.min(Math.max(-rect.top / Math.max(total, 1), 0), 1);
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    // Primer cálculo sin animación desde 0 para no revelar de golpe al cargar.
+    const initialRect = section.getBoundingClientRect();
+    const initialTotal = initialRect.height - window.innerHeight;
+    current = Math.min(Math.max(-initialRect.top / Math.max(initialTotal, 1), 0), 1);
+    target = current;
+    apply(current);
+
+    window.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("resize", measure);
     };
   }, [language]);
 
   return (
     <section className="kaf-manifesto" ref={sectionRef} aria-label={es ? "Manifiesto" : "Manifesto"}>
-      <div className="kaf-manifesto__stage">
+      <div className="kaf-manifesto__stage" ref={stageRef}>
         <span className="kaf-manifesto__ghost" aria-hidden="true">
           {es ? "MIRADA" : "GAZE"}
         </span>
@@ -74,9 +107,11 @@ export default function ManifestoReveal({ language }: { language: Language }) {
             const emphasis = word.startsWith("*");
             const clean = word.replace(/\*/g, "");
             return (
-              <span key={`${word}-${index}`} data-word className={emphasis ? "is-em" : undefined}>
-                {clean}{" "}
-              </span>
+              <Fragment key={`${word}-${index}`}>
+                <span data-word className={emphasis ? "is-em" : undefined}>
+                  {clean}
+                </span>{" "}
+              </Fragment>
             );
           })}
         </p>

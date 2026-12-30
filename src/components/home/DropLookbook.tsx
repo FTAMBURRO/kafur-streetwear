@@ -1,5 +1,6 @@
 import { useLanguage, type Language } from "../../i18n";
 import { drop001Looks } from "../../data/drop001";
+import { useMagnetic } from "../motion/useMagnetic";
 import { useRevealRef } from "../motion/useReveal";
 import "./drop-lookbook.css";
 
@@ -68,6 +69,7 @@ export default function DropLookbook({ onShop }: { onShop: () => void }) {
   const { language, t } = useLanguage();
   const headRef = useRevealRef<HTMLElement>(0);
   const footRef = useRevealRef<HTMLDivElement>(80);
+  const ctaRef = useMagnetic<HTMLButtonElement>(0.1);
   const total = drop001Looks.length;
   const labels = { look: t.dropLookbook.look, pick: t.dropLookbook.pick, cursor: t.dropLookbook.cursor };
 
@@ -107,6 +109,7 @@ export default function DropLookbook({ onShop }: { onShop: () => void }) {
       <div className="drop-lookbook__foot" ref={footRef}>
         <span className="drop-lookbook__foot-note">{t.dropLookbook.ctaNote}</span>
         <button
+          ref={ctaRef}
           type="button"
           className="drop-lookbook__cta"
           onClick={onShop}

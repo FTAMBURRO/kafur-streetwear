@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "../../i18n";
+import InterludeField from "./InterludeField";
 import "./brand-interlude.css";
 
 /**
@@ -46,6 +47,7 @@ export default function BrandInterlude() {
   return (
     <section className="brand-interlude" ref={sectionRef} aria-labelledby="brand-interlude-title">
       <div className="brand-interlude__stage">
+        <InterludeField />
         <div className="brand-interlude__top" aria-hidden="true">
           <span>{t.interlude.eyebrow}</span>
           <span>{t.interlude.topRight}</span>
