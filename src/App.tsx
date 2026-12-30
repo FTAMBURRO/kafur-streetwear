@@ -15,6 +15,7 @@ import HomeCatalogue, { type CatalogueItem } from "./components/home/HomeCatalog
 import ManifestoReveal from "./components/home/ManifestoReveal";
 import SloganTape from "./components/home/SloganTape";
 import KafSeal from "./components/home/KafSeal";
+import KafEye from "./components/mark/KafEye";
 import LookQuiz from "./components/home/LookQuiz";
 import LiveDrop from "./components/home/LiveDrop";
 import PageCurtain, { type CurtainPhase } from "./components/motion/PageCurtain";
@@ -103,7 +104,7 @@ function Announcement() {
             {items.map((item) => (
               <Fragment key={item}>
                 <span>{item}</span>
-                <i aria-hidden="true">✦</i>
+                <i aria-hidden="true">●</i>
               </Fragment>
             ))}
           </div>
@@ -353,7 +354,7 @@ function CampaignSection({ navigate }: { navigate: (page: Page) => void }) {
         <span className="kaf-campaign__sticker">{language === "es" ? "TANDA ÚNICA" : "ONE RUN"}</span>
         <figcaption>{t.home.campaignLabel}</figcaption>
       </figure>
-      <KafSeal className="kaf-campaign__seal" text={t.home.campaignSeal} label="KAFUR" center="✦" variant="outline" />
+      <KafSeal className="kaf-campaign__seal" text={t.home.campaignSeal} label="KAFUR" center={<KafEye className="kaf-seal__eye" />} variant="outline" />
       <div className="kaf-campaign__copy" ref={copyRef}>
         <span className="kaf-eyebrow">{t.home.editorial}</span>
         <h2>

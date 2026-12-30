@@ -1,9 +1,9 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import "./home.css";
 
 /**
- * Sello circular KAFUR: texto girando alrededor de un centro (flecha o
- * estrella). Se usa como botón de compra en el cierre del home y como
+ * Sello circular KAFUR: texto girando alrededor de un centro (flecha, ojo
+ * o carácter). Se usa como botón de compra en el cierre del home y como
  * sticker decorativo en la campaña.
  */
 export default function KafSeal({
@@ -18,7 +18,7 @@ export default function KafSeal({
   text: string;
   label: string;
   onClick?: () => void;
-  center?: string;
+  center?: ReactNode;
   variant?: "ember" | "outline" | "ink";
   className?: string;
   cursorLabel?: string;

@@ -1,0 +1,11 @@
+/* KAFUR — emblema del ojo (SVG reutilizable). */
+
+.kaf-eye {
+  display: block;
+  overflow: visible;
+}
+
+.kaf-eye__pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+}

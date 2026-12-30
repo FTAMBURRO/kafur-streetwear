@@ -446,8 +446,15 @@
 
 .kaf-seal__center {
   position: relative;
+  display: grid;
+  place-items: center;
   font: 600 clamp(38px, 3.8vw, 54px) / 1 var(--sans);
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.kaf-seal__center .kaf-seal__eye {
+  width: clamp(40px, 3.6vw, 52px);
+  height: auto;
 }
 
 .kaf-seal:not(.kaf-seal--static):hover .kaf-seal__center {

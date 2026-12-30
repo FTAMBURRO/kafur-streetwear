@@ -222,7 +222,7 @@
 }
 
 .drop-lookbook__kicker::before {
-  content: "✦";
+  content: "●";
   margin-right: 7px;
 }
 

@@ -12,7 +12,7 @@ import "./tee3d.css";
  * - Silueta de remera generada por código: polígono (cuello, mangas,
  *   bajada) triangulado con ear-clipping y extruido; costura del cuello
  *   como banda aparte con profundidad mayor (rib).
- * - Estampa procedural en el frente: canvas con la chispa KAFUR + código
+ * - Estampa procedural en el frente: canvas con el ojo KAFUR + código
  *   y nombre de la pieza; el color de la tela sale del `swatch` real.
  * - El filtro de lavado (original/vintage/sunFaded) tiñe la tela en vivo
  *   con interpolación — misma semántica que los filtros CSS de la foto.
@@ -230,7 +230,7 @@ function extrude(gl: OGLRenderingContext, raw: Pt[], halfDepth: number, textured
 }
 
 /* ------------------------------------------------------------------ */
-/* Estampa procedural: chispa + código + nombre (canvas 512²)          */
+/* Estampa procedural: ojo + código + nombre (canvas 512²)          */
 /* ------------------------------------------------------------------ */
 
 const luminance = (hex: string) => {
@@ -266,23 +266,60 @@ function buildGraphic(product: Product) {
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
 
-  // Chispa de 4 puntas (la misma geometría de la marca).
+  // Ojo KAFUR: almendra, iris en anillo, pupila en lente y aguja vertical.
   const cx = 256;
-  const cy = 148;
-  const outer = 76;
-  const inner = outer * 0.36;
+  const cy = 146;
+  const s = 0.8;
+  ctx.save();
+  ctx.translate(cx - 100 * s, cy - 60 * s);
+  ctx.scale(s, s);
+  ctx.lineJoin = "miter";
+  ctx.lineCap = "butt";
+
   ctx.beginPath();
-  for (let i = 0; i < 8; i += 1) {
-    const angle = (i / 8) * Math.PI * 2 - Math.PI / 2;
-    const radius = i % 2 === 0 ? outer : inner;
-    const x = cx + Math.cos(angle) * radius;
-    const y = cy + Math.sin(angle) * radius;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
+  ctx.moveTo(100, 38);
+  ctx.bezierCurveTo(108.5, 47, 108.5, 73, 100, 82);
+  ctx.bezierCurveTo(91.5, 73, 91.5, 47, 100, 38);
   ctx.closePath();
   ctx.fill();
 
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.arc(100, 60, 24, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(6, 60);
+  ctx.bezierCurveTo(36, 30, 68, 15, 100, 15);
+  ctx.bezierCurveTo(132, 15, 164, 30, 194, 60);
+  ctx.bezierCurveTo(164, 90, 132, 105, 100, 105);
+  ctx.bezierCurveTo(68, 105, 36, 90, 6, 60);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(100, 0);
+  ctx.lineTo(104.2, 19);
+  ctx.lineTo(95.8, 19);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(100, 120);
+  ctx.lineTo(104.2, 101);
+  ctx.lineTo(95.8, 101);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(100, 19);
+  ctx.lineTo(100, 36);
+  ctx.moveTo(100, 84);
+  ctx.lineTo(100, 101);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
   ctx.font = "700 30px ui-monospace, SFMono-Regular, Menlo, monospace";
   drawTracked(ctx, "KAFUR", cx, 274, 9);
   ctx.font = "500 19px ui-monospace, SFMono-Regular, Menlo, monospace";

@@ -6,9 +6,10 @@ import { feedback } from "../../feedback";
 import "./mark3d.css";
 
 /**
- * EL SÍMBOLO EN 3D — la chispa KAFUR extruida en WebGL (ogl).
+ * EL SÍMBOLO EN 3D — el ojo KAFUR extruido en WebGL (ogl).
  *
- * - Estrella de 4 puntas generada por código (frentes + lados), sin assets.
+ * - Ojo almendrado con iris en anillo, pupila en lente y aguja vertical;
+ *   todo generado por código (frentes + lados), sin assets.
  * - Arrastre con inercia + auto-rotación lenta; pausa fuera de pantalla
  *   y respeta `prefers-reduced-motion`.
  * - WebXR: el botón "MODO VR" aparece solo si el navegador soporta
@@ -75,57 +76,167 @@ void main() {
 }
 `;
 
-/** Estrella de 4 puntas extruida: frentes por triángulos + lados planos. */
-function buildStarGeometry(gl: OGLRenderingContext) {
-  const points: Array<[number, number]> = [];
-  const count = 8;
-  for (let i = 0; i < count; i += 1) {
-    const angle = (i / count) * Math.PI * 2 - Math.PI / 2;
-    const radius = i % 2 === 0 ? 1 : 0.36;
-    points.push([Math.cos(angle) * radius, Math.sin(angle) * radius]);
-  }
-  const half = 0.13;
-  const positions: number[] = [];
-  const normals: number[] = [];
+type Vec2 = [number, number];
 
-  const push = (x: number, y: number, z: number, nx: number, ny: number, nz: number) => {
-    positions.push(x, y, z);
-    normals.push(nx, ny, nz);
+/** Punto de una curva Bézier cúbica (sin incluir el extremo final). */
+function sampleCubic(p0: Vec2, p1: Vec2, p2: Vec2, p3: Vec2, steps: number, out: Vec2[]) {
+  for (let i = 0; i < steps; i += 1) {
+    const t = i / steps;
+    const u = 1 - t;
+    out.push([
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+    ]);
+  }
+}
+
+/** Piezas 2D del ojo KAFUR en unidades de mundo (centradas en 0). */
+function eyeShapes() {
+  const S = 0.013;
+  const w = ([x, y]: Vec2): Vec2 => [(x - 100) * S, (60 - y) * S];
+
+  // Párpados: almendra simétrica del emblema (viewBox 200 × 120).
+  const lidsPx: Vec2[] = [];
+  sampleCubic([6, 60], [36, 30], [68, 15], [100, 15], 10, lidsPx);
+  sampleCubic([100, 15], [132, 15], [164, 30], [194, 60], 10, lidsPx);
+  sampleCubic([194, 60], [164, 90], [132, 105], [100, 105], 10, lidsPx);
+  sampleCubic([100, 105], [68, 105], [36, 90], [6, 60], 10, lidsPx);
+
+  // Aguja vertical: puntas arriba y abajo, eco del trazo del logo.
+  const tipsPx: Vec2[][] = [
+    [[96.7, 19], [100, 0], [103.3, 19]],
+    [[96.7, 101], [100, 120], [103.3, 101]],
+  ];
+
+  // Pupila en lente vertical.
+  const pupilPx: Vec2[] = [];
+  sampleCubic([100, 38], [108.5, 47], [108.5, 73], [100, 82], 12, pupilPx);
+  sampleCubic([100, 82], [91.5, 73], [91.5, 47], [100, 38], 12, pupilPx);
+
+  return {
+    lids: lidsPx.map(w),
+    tips: tipsPx.map((tri) => tri.map(w)),
+    pupil: pupilPx.map(w),
   };
+}
 
-  // Frente (+z) y atrás (-z) como abanicos desde el centro.
-  for (let i = 0; i < count; i += 1) {
-    const [x0, y0] = points[i];
-    const [x1, y1] = points[(i + 1) % count];
-    push(0, 0, half, 0, 0, 1);
-    push(x0, y0, half, 0, 0, 1);
-    push(x1, y1, half, 0, 0, 1);
-    push(0, 0, -half, 0, 0, -1);
-    push(x1, y1, -half, 0, 0, -1);
-    push(x0, y0, -half, 0, 0, -1);
+type MeshBuffers = { positions: number[]; normals: number[] };
+
+function push3(buffers: MeshBuffers, x: number, y: number, z: number, nx: number, ny: number, nz: number) {
+  buffers.positions.push(x, y, z);
+  buffers.normals.push(nx, ny, nz);
+}
+
+/** Extruye un polígono convexo (frente, dorso y laterales) sobre el buffer. */
+function appendExtruded(buffers: MeshBuffers, points: Vec2[], half: number) {
+  const count = points.length;
+  let cx = 0;
+  let cy = 0;
+  for (const [x, y] of points) {
+    cx += x;
+    cy += y;
   }
+  cx /= count;
+  cy /= count;
 
-  // Lados con normal plana por arista.
   for (let i = 0; i < count; i += 1) {
     const [x0, y0] = points[i];
     const [x1, y1] = points[(i + 1) % count];
+    push3(buffers, cx, cy, half, 0, 0, 1);
+    push3(buffers, x0, y0, half, 0, 0, 1);
+    push3(buffers, x1, y1, half, 0, 0, 1);
+    push3(buffers, cx, cy, -half, 0, 0, -1);
+    push3(buffers, x1, y1, -half, 0, 0, -1);
+    push3(buffers, x0, y0, -half, 0, 0, -1);
+
     const dx = x1 - x0;
     const dy = y1 - y0;
     const length = Math.hypot(dx, dy) || 1;
     const nx = dy / length;
     const ny = -dx / length;
-    push(x0, y0, half, nx, ny, 0);
-    push(x1, y1, half, nx, ny, 0);
-    push(x1, y1, -half, nx, ny, 0);
-    push(x0, y0, half, nx, ny, 0);
-    push(x1, y1, -half, nx, ny, 0);
-    push(x0, y0, -half, nx, ny, 0);
+    push3(buffers, x0, y0, half, nx, ny, 0);
+    push3(buffers, x1, y1, half, nx, ny, 0);
+    push3(buffers, x1, y1, -half, nx, ny, 0);
+    push3(buffers, x0, y0, half, nx, ny, 0);
+    push3(buffers, x1, y1, -half, nx, ny, 0);
+    push3(buffers, x0, y0, -half, nx, ny, 0);
   }
+}
 
-  return new Geometry(gl, {
-    position: { size: 3, data: new Float32Array(positions) },
-    normal: { size: 3, data: new Float32Array(normals) },
-  });
+/** Anillo extruido (iris): frente, dorso, canto exterior y canto interior. */
+function appendRing(buffers: MeshBuffers, outer: number, inner: number, half: number, segments = 48) {
+  for (let i = 0; i < segments; i += 1) {
+    const a0 = (i / segments) * Math.PI * 2;
+    const a1 = ((i + 1) / segments) * Math.PI * 2;
+    const c0 = Math.cos(a0);
+    const s0 = Math.sin(a0);
+    const c1 = Math.cos(a1);
+    const s1 = Math.sin(a1);
+    const ox0 = c0 * outer;
+    const oy0 = s0 * outer;
+    const ox1 = c1 * outer;
+    const oy1 = s1 * outer;
+    const ix0 = c0 * inner;
+    const iy0 = s0 * inner;
+    const ix1 = c1 * inner;
+    const iy1 = s1 * inner;
+
+    push3(buffers, ox0, oy0, half, 0, 0, 1);
+    push3(buffers, ix0, iy0, half, 0, 0, 1);
+    push3(buffers, ix1, iy1, half, 0, 0, 1);
+    push3(buffers, ox0, oy0, half, 0, 0, 1);
+    push3(buffers, ix1, iy1, half, 0, 0, 1);
+    push3(buffers, ox1, oy1, half, 0, 0, 1);
+
+    push3(buffers, ox0, oy0, -half, 0, 0, -1);
+    push3(buffers, ix1, iy1, -half, 0, 0, -1);
+    push3(buffers, ix0, iy0, -half, 0, 0, -1);
+    push3(buffers, ox0, oy0, -half, 0, 0, -1);
+    push3(buffers, ox1, oy1, -half, 0, 0, -1);
+    push3(buffers, ix1, iy1, -half, 0, 0, -1);
+
+    push3(buffers, ox0, oy0, half, c0, s0, 0);
+    push3(buffers, ox1, oy1, half, c1, s1, 0);
+    push3(buffers, ox1, oy1, -half, c1, s1, 0);
+    push3(buffers, ox0, oy0, half, c0, s0, 0);
+    push3(buffers, ox1, oy1, -half, c1, s1, 0);
+    push3(buffers, ox0, oy0, -half, c0, s0, 0);
+
+    push3(buffers, ix0, iy0, half, -c0, -s0, 0);
+    push3(buffers, ix1, iy1, -half, -c1, -s1, 0);
+    push3(buffers, ix1, iy1, half, -c1, -s1, 0);
+    push3(buffers, ix0, iy0, half, -c0, -s0, 0);
+    push3(buffers, ix0, iy0, -half, -c0, -s0, 0);
+    push3(buffers, ix1, iy1, -half, -c1, -s1, 0);
+  }
+}
+
+/** Geometrías del ojo en 3D: cáscara de papel, iris en anillo y pupila. */
+function buildEyeGeometry(gl: OGLRenderingContext) {
+  const { lids, tips, pupil } = eyeShapes();
+  const S = 0.013;
+
+  const shell: MeshBuffers = { positions: [], normals: [] };
+  appendExtruded(shell, lids, 0.16);
+  for (const tip of tips) appendExtruded(shell, tip, 0.065);
+
+  const iris: MeshBuffers = { positions: [], normals: [] };
+  appendRing(iris, 27.5 * S, 20.5 * S, 0.2);
+
+  const pupilBuffers: MeshBuffers = { positions: [], normals: [] };
+  appendExtruded(pupilBuffers, pupil, 0.245);
+
+  const toGeometry = (buffers: MeshBuffers) =>
+    new Geometry(gl, {
+      position: { size: 3, data: new Float32Array(buffers.positions) },
+      normal: { size: 3, data: new Float32Array(buffers.normals) },
+    });
+
+  return {
+    shell: toGeometry(shell),
+    iris: toGeometry(iris),
+    pupil: toGeometry(pupilBuffers),
+  };
 }
 
 function Mark3D() {
@@ -163,17 +274,27 @@ function Mark3D() {
     camera.position.set(0, 0, 4.4);
 
     const scene = new Transform();
-    const program = new Program(gl, {
-      vertex: VERTEX,
-      fragment: FRAGMENT,
-      cullFace: null,
-      uniforms: {
-        uBase: { value: new Color("#e9e5dc") },
-        uRim: { value: new Color("#d8ff45") },
-      },
-    });
-    const mesh = new Mesh(gl, { geometry: buildStarGeometry(gl), program });
-    mesh.setParent(scene);
+
+    // Tres piezas con la paleta del sello: cáscara papel, iris y pupila en
+    // tinta con canto acid. Todas comparten el mismo shader.
+    const eye = buildEyeGeometry(gl);
+    const makeMesh = (geometry: Geometry, base: string, rim: string) => {
+      const program = new Program(gl, {
+        vertex: VERTEX,
+        fragment: FRAGMENT,
+        cullFace: null,
+        uniforms: {
+          uBase: { value: new Color(base) },
+          uRim: { value: new Color(rim) },
+        },
+      });
+      const part = new Mesh(gl, { geometry, program });
+      part.setParent(scene);
+      return part;
+    };
+    makeMesh(eye.shell, "#e9e5dc", "#d8ff45");
+    makeMesh(eye.iris, "#12120f", "#d8ff45");
+    makeMesh(eye.pupil, "#12120f", "#d8ff45");
 
     // --- resize ------------------------------------------------------------
     const resize = () => {
@@ -189,8 +310,8 @@ function Mark3D() {
     resizeObserver.observe(stage);
 
     // --- arrastre + inercia ------------------------------------------------
-    let rotY = 0.55;
-    let rotX = -0.12;
+    let rotY = 0.35;
+    let rotX = -0.1;
     let velY = 0;
     let velX = 0;
     let dragging = false;
@@ -363,7 +484,7 @@ function Mark3D() {
       lastTime = now;
       if (!inView || document.hidden || xrSession) return;
       if (!dragging) {
-        if (!reducedMotion) rotY += 0.3 * delta;
+        if (!reducedMotion) rotY += 0.24 * delta;
         rotY += velY;
         rotX = clampTilt(rotX + velX);
         velY *= 0.95;
@@ -371,8 +492,8 @@ function Mark3D() {
         if (Math.abs(velY) < 0.0004) velY = 0;
         if (Math.abs(velX) < 0.0004) velX = 0;
       }
-      mesh.rotation.y = rotY;
-      mesh.rotation.x = rotX;
+      scene.rotation.y = rotY;
+      scene.rotation.x = rotX;
       renderer.render({ scene, camera });
     };
     frame = requestAnimationFrame(loop);

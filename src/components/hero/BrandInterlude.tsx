@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "../../i18n";
+import KafEye from "../mark/KafEye";
 import InterludeField from "./InterludeField";
 import "./brand-interlude.css";
 
@@ -7,7 +8,7 @@ import "./brand-interlude.css";
  * KAFUR — interludio de marca "Para los que miran".
  * Reemplaza al logo cromado: un póster amarillo full-bleed que sube como
  * cortina sobre el hero y queda clavado mientras el scroll mueve las dos
- * líneas en direcciones opuestas y gira la estrella. Cero texto de más.
+ * líneas en direcciones opuestas y abre el ojo KAFUR. Cero texto de más.
  */
 export default function BrandInterlude() {
   const { t } = useLanguage();
@@ -61,9 +62,7 @@ export default function BrandInterlude() {
           <span className="brand-interlude__line brand-interlude__line--a">{t.interlude.line1}</span>
           <span className="brand-interlude__line brand-interlude__line--b">
             {t.interlude.line2}
-            <svg className="brand-interlude__star" viewBox="0 0 100 100" focusable="false">
-              <path d="M50 0c3.6 29.5 20.5 46.4 50 50-29.5 3.6-46.4 20.5-50 50C46.4 70.5 29.5 53.6 0 50 29.5 46.4 46.4 29.5 50 0Z" />
-            </svg>
+            <KafEye className="brand-interlude__eye" />
           </span>
         </div>
 

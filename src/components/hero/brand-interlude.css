@@ -92,15 +92,19 @@
   transform: translate3d(calc(var(--p) * 9vw - 4.5vw), 0, 0);
 }
 
-.brand-interlude__star {
+.brand-interlude__eye {
   flex: none;
-  width: clamp(40px, 8.4vw, 158px);
+  width: clamp(120px, 17vw, 320px);
   height: auto;
   margin-bottom: clamp(10px, 2.4vw, 46px);
-  fill: var(--ink);
+  color: var(--ink);
   transform-origin: 50% 50%;
-  transform: rotate(calc(var(--p) * 210deg));
+  transform: scaleY(calc(0.14 + var(--p, 0) * 0.86));
   will-change: transform;
+}
+
+.brand-interlude__eye .kaf-eye__pupil {
+  transform: translateX(calc((var(--p, 0.5) - 0.35) * 14px));
 }
 
 .brand-interlude__bottom {
@@ -168,8 +172,8 @@
     font-size: clamp(88px, 27vw, 190px);
   }
 
-  .brand-interlude__star {
-    width: clamp(38px, 11vw, 76px);
+  .brand-interlude__eye {
+    width: clamp(66px, 21vw, 122px);
     margin-bottom: clamp(10px, 2.8vw, 22px);
   }
 
@@ -202,7 +206,11 @@
 
   .brand-interlude__line--a,
   .brand-interlude__line--b,
-  .brand-interlude__star {
+  .brand-interlude__eye {
+    transform: none;
+  }
+
+  .brand-interlude__eye .kaf-eye__pupil {
     transform: none;
   }
 

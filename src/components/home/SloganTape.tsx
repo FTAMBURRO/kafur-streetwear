@@ -94,7 +94,7 @@ export default function SloganTape({ language }: { language: Language }) {
           <div className="kaf-tape__group" key={copy}>
             {ITEMS[language].map((item) => (
               <span key={item} className="kaf-tape__item">
-                {item} <i>✦</i>
+                {item} <i>●</i>
               </span>
             ))}
           </div>
