@@ -1,4 +1,4 @@
-/* KAFUR — cortina de transición entre páginas (póster amarillo que sube y se va). */
+/* KAFUR — cortina de transición entre páginas (persiana amarilla que baja y vuelve a subir). */
 
 .page-curtain {
   position: fixed;
@@ -24,10 +24,12 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: 22px 5vw 24px;
-  background: var(--accent);
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0 1px, transparent 1px 23px, rgba(10, 10, 9, 0.26) 23px 26px)
+    var(--accent);
   color: var(--ink);
-  border-bottom: 1px solid var(--ink);
-  transform: translate3d(0, 101%, 0);
+  border-bottom: 16px solid var(--ink);
+  transform: translate3d(0, -101%, 0);
   will-change: transform;
 }
 

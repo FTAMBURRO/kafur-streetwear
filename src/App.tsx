@@ -19,7 +19,7 @@ import MobileDock from "./components/home/MobileDock";
 import { FREE_SHIPPING_THRESHOLD } from "./commerce";
 import KafEye from "./components/mark/KafEye";
 import LookQuiz from "./components/home/LookQuiz";
-import LiveDrop from "./components/home/LiveDrop";
+import Shutter from "./components/shutter/Shutter";
 import PageCurtain, { type CurtainPhase } from "./components/motion/PageCurtain";
 import PlayCursor from "./components/motion/PlayCursor";
 import ScrollProgress from "./components/motion/ScrollProgress";
@@ -53,49 +53,12 @@ const installmentText = (price: number, language: Language) => {
   return language === "es" ? `3 cuotas sin interés de ${third}` : `3 interest-free payments of ${third}`;
 };
 
-function useDropCountdown() {
-  const [now, setNow] = useState(() => Date.now());
-  const [deadline, setDeadline] = useState(() => {
-    try {
-      const saved = Number(window.localStorage.getItem("kafur-drop001-deadline"));
-      return saved > 0 ? saved : Date.now() + (71 * 60 + 43) * 60 * 1000 + 12000;
-    } catch {
-      return Date.now() + (71 * 60 + 43) * 60 * 1000 + 12000;
-    }
-  });
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      const current = Date.now();
-      setNow(current);
-      setDeadline((previous) => {
-        if (previous > current) return previous;
-        const next = current + (71 * 60 + 43) * 60 * 1000 + 12000;
-        try {
-          window.localStorage.setItem("kafur-drop001-deadline", String(next));
-        } catch {
-          /* almacenamiento no disponible: sigue en memoria */
-        }
-        return next;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const diff = Math.max(0, deadline - now);
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff / 3600000) % 24);
-  const minutes = Math.floor((diff / 60000) % 60);
-  const seconds = Math.floor((diff / 1000) % 60);
-  return `${String(days).padStart(2, "0")}D ${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-}
-
 function Announcement() {
   const { t } = useLanguage();
-  const countdown = useDropCountdown();
   const items = [
     t.announcement.shipping,
     t.announcement.installments,
     t.announcement.drop,
-    `${t.announcement.countdown} ${countdown}`,
     t.announcement.location,
   ];
   return (
@@ -269,6 +232,7 @@ function ProductCard({
           style={{ "--card-bg": product.cardColor, "--card-focus": product.cardFocus } as React.CSSProperties}
         >
           <img src={shownImage} alt={t.product.alt.replace("{name}", name)} />
+          <Shutter className="shutter--card" mark style={{ "--lift-delay": `${650 + index * 130}ms` } as React.CSSProperties} />
           <button
             type="button"
             className={`card-save ${saved ? "is-saved" : ""}`}
@@ -1166,7 +1130,6 @@ export default function App() {
         {page === "about" && <About />}
         {page === "cart" && <CartPage cart={cart} updateQuantity={updateQuantity} navigate={navigate} />}
         <Footer />
-        <LiveDrop language={language} products={products} onOpen={openProduct} hidden={cartOpen || page === "cart" || !!toast} />
         <AddToast
           toast={toast}
           onOpen={() => {

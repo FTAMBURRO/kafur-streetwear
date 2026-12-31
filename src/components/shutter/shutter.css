@@ -1,0 +1,282 @@
+/* KAFUR — la persiana: chapa, riel, luz que escapa por abajo y botones con peso. */
+
+:root {
+  --shutter-ease: cubic-bezier(0.62, 0.02, 0.2, 1);
+  --shutter-light: #fff3a6;
+}
+
+.shutter {
+  --shutter-y: 0%;
+  --slat: 22px;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  background: #34332e;
+  transform: translate3d(0, var(--shutter-y), 0);
+  transition: transform 1.15s var(--shutter-ease);
+}
+
+.shutter.is-up {
+  --shutter-y: -104%;
+}
+
+/* Sombra de cada tablita: va por encima de la pintura para que el logo
+   parezca pintado en la chapa y no pegado. */
+.shutter__slats {
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 252, 235, 0.3) 0 1px,
+    rgba(255, 252, 235, 0.1) 1px calc(var(--slat) * 0.4),
+    rgba(0, 0, 0, 0.14) calc(var(--slat) * 0.4) calc(var(--slat) * 0.82),
+    rgba(0, 0, 0, 0.62) calc(var(--slat) * 0.82) var(--slat)
+  );
+}
+
+.shutter__mark {
+  position: absolute;
+  inset: 8% 6% 12%;
+  background: var(--accent);
+  -webkit-mask: url("/assets/kafur-mask.png") center / contain no-repeat;
+  mask: url("/assets/kafur-mask.png") center / contain no-repeat;
+}
+
+.shutter__rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  background: linear-gradient(180deg, #7d7b72, #2b2a26 45%, #11110f);
+  box-shadow:
+    0 3px 0 var(--shutter-light),
+    0 16px 46px 8px rgba(245, 223, 77, 0.5);
+}
+
+/* ---------------------------------------------------------------- portada */
+.wall-hero__stage {
+  --drop: 1;
+  --roll: 34px;
+}
+
+.shutter--hero,
+.wall-hero__pull-track {
+  --slat: 26px;
+  transform: translate3d(0, calc((var(--drop) - 1) * (100% - var(--roll))), 0);
+  transition: transform 1.35s var(--shutter-ease);
+}
+
+.wall-hero__stage.is-pulling .shutter--hero,
+.wall-hero__stage.is-pulling .wall-hero__pull-track {
+  transition: none;
+}
+
+.shutter--hero .shutter__rail {
+  height: 20px;
+}
+
+/* La manija viaja con el riel: se toca, se agarra o se usa con teclado. */
+.wall-hero__pull-track {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.wall-hero__pull {
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  translate: -50% 0;
+  height: 46px;
+  padding: 0 22px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  white-space: nowrap;
+  font: 600 10px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+
+.is-pulling .wall-hero__pull {
+  cursor: grabbing;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+/* Con la persiana baja la manija queda dentro del cuadro. */
+.wall-hero__stage[data-up="false"] .wall-hero__pull {
+  bottom: 30px;
+}
+
+.wall-hero__light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.wall-hero__light.is-ready {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------- catálogo */
+.kaf-piece.is-in .shutter--piece:not(.is-closed) {
+  --shutter-y: -104%;
+  transition-delay: calc(var(--reveal-delay, 0ms) + 180ms);
+}
+
+.shutter--card {
+  animation: shutter-lift 0.95s var(--shutter-ease) var(--lift-delay, 0ms) both;
+}
+
+@keyframes shutter-lift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -104%, 0); }
+}
+
+.shutter__sign {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 1;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: var(--ink);
+  font: 600 13px/1 var(--mono);
+  letter-spacing: 0.12em;
+}
+
+/* --------------------------------------------- DROP 002: el local cerrado */
+.drop002__gate {
+  position: relative;
+  height: clamp(200px, 30vw, 400px);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--ink);
+}
+
+.drop002__gate .kaf-eye {
+  width: min(56%, 460px);
+  height: auto;
+  max-height: 72%;
+}
+
+.shutter--gate {
+  --shutter-y: -5%;
+}
+
+.shutter--gate.is-peeking {
+  --shutter-y: -26%;
+}
+
+.shutter--gate.is-up {
+  --shutter-y: -92%;
+}
+
+.shutter__number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font: 400 clamp(150px, 25vw, 340px) / 1 var(--display);
+}
+
+/* ----------------------------------------------------- botones con peso
+   Un solo comportamiento para todas las acciones: son una tablita que se
+   levanta, deja salir luz por abajo y golpea al apretar. Usa `translate`
+   para convivir con el imán, que ocupa `transform`. */
+.button,
+.wall-hero__cta,
+.kaf-catalogue__all,
+.drop002__field button,
+.product-sticky__cta {
+  transition:
+    translate 0.24s var(--shutter-ease),
+    box-shadow 0.24s var(--shutter-ease),
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.button:hover,
+.button--inverse:hover {
+  color: var(--ink);
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover,
+  .wall-hero__cta:hover,
+  .kaf-catalogue__all:hover,
+  .drop002__field button:not(:disabled):hover,
+  .product-sticky__cta:hover {
+    translate: 0 -6px;
+    box-shadow:
+      0 6px 0 var(--shutter-light),
+      0 20px 36px -4px rgba(245, 223, 77, 0.7);
+  }
+}
+
+.button:not(:disabled):active,
+.wall-hero__cta:active,
+.kaf-catalogue__all:active,
+.drop002__field button:not(:disabled):active,
+.product-sticky__cta:active {
+  translate: 0 0;
+  box-shadow: 0 0 0 var(--shutter-light);
+  transition-duration: 0.06s;
+}
+
+.kaf-piece__sizes button,
+.sizes button,
+.card-sizes button {
+  transition:
+    box-shadow 0.18s var(--shutter-ease),
+    background 0.15s,
+    color 0.15s;
+}
+
+.kaf-piece__sizes button:not(:disabled):active,
+.sizes button:active,
+.card-sizes button:active {
+  box-shadow: inset 0 -5px 0 var(--accent);
+}
+
+@media (max-width: 900px) {
+  .wall-hero__stage {
+    --roll: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shutter,
+  .wall-hero__pull-track,
+  .button,
+  .wall-hero__cta,
+  .kaf-catalogue__all,
+  .drop002__field button,
+  .product-sticky__cta {
+    transition: none;
+  }
+
+  .shutter--card {
+    animation: none;
+    transform: translate3d(0, -104%, 0);
+  }
+}

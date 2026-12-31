@@ -3,7 +3,7 @@ import { createContext, useContext, type Dispatch, type SetStateAction } from "r
 export type Language = "es" | "en";
 
 type Messages = {
-  announcement: { shipping: string; installments: string; drop: string; location: string; countdown: string };
+  announcement: { shipping: string; installments: string; drop: string; location: string };
   nav: { shop: string; collections: string; about: string; lookbook: string; bag: string; menu: string; close: string; home: string; primary: string; menuLabel: string; location: string };
   feedback: { on: string; off: string; label: string };
   lookbook: { eyebrow: string; headline: string; sub: string; look: string; addToBag: string; size: string; viewPiece: string; hint: string; shots: string; captionByCode: Record<string, string> };
@@ -24,18 +24,17 @@ type Messages = {
   footer: { privateAccess: string; innerCircle: string; email: string; placeholder: string; join: string; newsletter: string; navigation: string; information: string; shipping: string; returns: string; sizeGuide: string; social: string; designed: string; region: string };
   productNames: { observation: string; eyes: string; afterimage: string; divine: string };
   colors: { offWhite: string; washedBlack: string; bone: string; black: string };
-  hero: { tag: string; city: string; scroll: string; eyebrow: string; title: string; emphasis: string; meta: string; cta: string; cursor: string; alt: string };
+  hero: { tag: string; city: string; scroll: string; eyebrow: string; title: string; emphasis: string; meta: string; cta: string; cursor: string; alt: string; raise: string; lower: string; pull: string };
   interlude: { eyebrow: string; topRight: string; line1: string; line2: string; sr: string; note: string; scroll: string };
   dropLookbook: { eyebrow: string; title: string; emphasis: string; note: string; meta: string; look: string; pick: string; cta: string; ctaNote: string; cursor: string };
   taglines: { observation: string; eyes: string; afterimage: string; divine: string };
   quiz: { eyebrow: string; title: string; emphasis: string; intro: string; q1: string; q1a: string; q1b: string; q2: string; q2a: string; q2b: string; step: string; resultLabel: string; cta: string; retry: string };
-  live: { now: string; dismiss: string; items: { text: string; meta: string; product: number }[] };
   transition: { home: string; product: string };
 };
 
 export const messages: Record<Language, Messages> = {
   es: {
-    announcement: { shipping: "ENVÍOS A TODO EL PAÍS", installments: "3 CUOTAS SIN INTERÉS", drop: "DROP 001 — DISPONIBLE AHORA", location: "BUENOS AIRES / 2025", countdown: "DROP 001 CIERRA EN" },
+    announcement: { shipping: "ENVÍOS A TODO EL PAÍS", installments: "3 CUOTAS SIN INTERÉS", drop: "DROP 001 — DISPONIBLE AHORA", location: "BUENOS AIRES / 2025" },
     nav: { shop: "TIENDA", collections: "COLECCIONES", about: "LA MARCA", lookbook: "LOOKBOOK", bag: "BOLSA", menu: "MENÚ", close: "CERRAR", home: "Ir al inicio", primary: "Navegación principal", menuLabel: "00 — MENÚ", location: "BUENOS AIRES / ARGENTINA" },
     feedback: { on: "SONIDO ACTIVADO", off: "SONIDO APAGADO", label: "Sonido y vibración de la interfaz" },
     lookbook: { eyebrow: "04 — LOOKBOOK", headline: "DROP 001\nEN LA CALLE.", sub: "Las prendas puestas, en escena. Tocá un punto sobre la remera para llevártela.", look: "LOOK", addToBag: "AGREGAR A LA BOLSA", size: "ELEGÍ TU TALLE", viewPiece: "VER LA PIEZA →", hint: "TOCÁ LOS PUNTOS ●", shots: "FOTO", captionByCode: {
@@ -66,21 +65,15 @@ export const messages: Record<Language, Messages> = {
     footer: { privateAccess: "ACCESO PRIVADO", innerCircle: "FORMÁ PARTE\nDEL CÍRCULO.", email: "CORREO ELECTRÓNICO", placeholder: "VOS@CORREO.COM", join: "SUMARME", newsletter: "NOVEDADES, EDITORIALES Y NADA DE RUIDO.", navigation: "NAVEGACIÓN", information: "INFORMACIÓN", shipping: "ENVÍOS", returns: "CAMBIOS Y DEVOLUCIONES", sizeGuide: "GUÍA DE TALLES", social: "REDES", designed: "DISEÑADO EN BUENOS AIRES", region: "ARG / ARS" },
     productNames: { observation: "OBSERVACIÓN", eyes: "TODOS MIRAN A LA NADA", afterimage: "POSIMAGEN", divine: "ERROR DIVINO" },
     colors: { offWhite: "MARFIL", washedBlack: "NEGRO LAVADO", bone: "HUESO", black: "NEGRO" },
-    hero: { tag: "DROP 001 — PRIMERA TANDA", city: "BUENOS AIRES · 2025", scroll: "SEGUÍ", eyebrow: "4 REMERAS · UNA SOLA TANDA", title: "HECHO EN LA CALLE.", emphasis: "Para que te miren.", meta: "Desde $58.000 · 3 cuotas sin interés", cta: "VER LOS PRODUCTOS", cursor: "COMPRAR", alt: "Pared de hormigón con el símbolo KAFUR pintado y un póster amarillo de KAFUR" },
+    hero: { tag: "DROP 001 — PRIMERA TANDA", city: "BUENOS AIRES · 2025", scroll: "SEGUÍ", eyebrow: "4 REMERAS · UNA SOLA TANDA", title: "HECHO EN LA CALLE.", emphasis: "Para que te miren.", meta: "Desde $58.000 · 3 cuotas sin interés", cta: "VER LOS PRODUCTOS", cursor: "COMPRAR", alt: "Pared de hormigón con el símbolo KAFUR pintado y un póster amarillo de KAFUR", raise: "LEVANTAR PERSIANA", lower: "BAJAR PERSIANA", pull: "TIRÁ" },
     interlude: { eyebrow: "KAFUR® — MANIFIESTO", topRight: "BUENOS AIRES / ARG", line1: "PARA LOS QUE", line2: "miran", sr: "Para los que miran.", note: "240 gramos. Corte oversized. Gráfica propia. Hecho en Buenos Aires.", scroll: "SEGUÍ" },
     dropLookbook: { eyebrow: "DROP 001 — LOOKBOOK", title: "CUATRO REMERAS.", emphasis: "Cero relleno.", note: "La primera tanda salió a la calle. Mirá cómo cae.", meta: "240 G · OVERSIZED · BS AS", look: "LOOK", pick: "ELEGIR", cta: "ELEGIR MI REMERA", ctaNote: "4 PIEZAS · EDICIÓN LIMITADA", cursor: "VER" },
     taglines: { observation: "La mirada que llega primero.", eyes: "La que sostiene el vacío.", afterimage: "La que queda cuando te vas.", divine: "La que se equivoca a propósito." },
     quiz: { eyebrow: "03.5 — TEST DE MIRADA", title: "¿CUÁL ES TU", emphasis: "FORMA DE MIRAR?", intro: "Dos preguntas. Cuatro piezas. Ninguna respuesta correcta.", q1: "ENTRÁS A UN LUGAR LLENO DE GENTE.", q1a: "MIRÁS TODO ANTES DE DAR UN PASO.", q1b: "ENTRÁS COMO SI YA FUERA TUYO.", q2: "TE VAN A SACAR UNA FOTO. ¿QUÉ DEJÁS?", q2a: "UNA IMAGEN QUE QUEDA.", q2b: "UN GESTO RARO, PERO VERDADERO.", step: "PREGUNTA", resultLabel: "TU PIEZA ES", cta: "COMPRAR MI PIEZA", retry: "PROBAR DE NUEVO" },
-    live: { now: "AHORA", dismiss: "Cerrar aviso", items: [
-      { text: "Sofía de Palermo se llevó POSIMAGEN.", meta: "TALLE M · HACE 2 MIN", product: 3 },
-      { text: "Alguien en Almagro eligió ERROR DIVINO.", meta: "TALLE L · HACE 5 MIN", product: 4 },
-      { text: "OBSERVACIÓN acaba de salir para Caballito.", meta: "TALLE XL · HACE 8 MIN", product: 1 },
-      { text: "TODOS MIRAN A LA NADA viaja a Rosario.", meta: "TALLE M · HACE 11 MIN", product: 2 },
-    ] },
     transition: { home: "INICIO", product: "PRODUCTO" },
   },
   en: {
-    announcement: { shipping: "SHIPPING WITHIN ARGENTINA", installments: "3 INTEREST-FREE PAYMENTS", drop: "DROP 001 — AVAILABLE NOW", location: "BUENOS AIRES / 2025", countdown: "DROP 001 CLOSES IN" },
+    announcement: { shipping: "SHIPPING WITHIN ARGENTINA", installments: "3 INTEREST-FREE PAYMENTS", drop: "DROP 001 — AVAILABLE NOW", location: "BUENOS AIRES / 2025" },
     nav: { shop: "SHOP", collections: "COLLECTIONS", about: "ABOUT", lookbook: "LOOKBOOK", bag: "BAG", menu: "MENU", close: "CLOSE", home: "Go home", primary: "Main navigation", menuLabel: "00 — MENU", location: "BUENOS AIRES / ARGENTINA" },
     feedback: { on: "SOUND ON", off: "SOUND OFF", label: "Interface sound and haptics" },
     lookbook: { eyebrow: "04 — LOOKBOOK", headline: "DROP 001\nOUT THERE.", sub: "The pieces, worn and in scene. Tap a point on the tee to take it home.", look: "LOOK", addToBag: "ADD TO BAG", size: "SELECT SIZE", viewPiece: "VIEW THE PIECE →", hint: "TAP THE DOTS ●", shots: "PHOTO", captionByCode: {
@@ -111,17 +104,11 @@ export const messages: Record<Language, Messages> = {
     footer: { privateAccess: "PRIVATE ACCESS", innerCircle: "ENTER THE\nINNER CIRCLE.", email: "EMAIL ADDRESS", placeholder: "YOU@EMAIL.COM", join: "JOIN", newsletter: "NEW DROPS. EDITORIALS. NO NOISE.", navigation: "NAVIGATION", information: "INFORMATION", shipping: "SHIPPING", returns: "RETURNS", sizeGuide: "SIZE GUIDE", social: "SOCIAL", designed: "DESIGNED IN BUENOS AIRES", region: "ARG / ARS" },
     productNames: { observation: "OBSERVATION", eyes: "ALL EYES ON NOTHING", afterimage: "AFTERIMAGE", divine: "DIVINE ERROR" },
     colors: { offWhite: "OFF WHITE", washedBlack: "WASHED BLACK", bone: "BONE", black: "BLACK" },
-    hero: { tag: "DROP 001 — FIRST RUN", city: "BUENOS AIRES · 2025", scroll: "SCROLL", eyebrow: "4 TEES · ONE SINGLE RUN", title: "MADE ON THE STREET.", emphasis: "So you get looked at.", meta: "From $58,000 · 3 interest-free payments", cta: "SHOP THE TEES", cursor: "SHOP", alt: "Concrete wall with the KAFUR symbol sprayed on it and a yellow KAFUR poster" },
+    hero: { tag: "DROP 001 — FIRST RUN", city: "BUENOS AIRES · 2025", scroll: "SCROLL", eyebrow: "4 TEES · ONE SINGLE RUN", title: "MADE ON THE STREET.", emphasis: "So you get looked at.", meta: "From $58,000 · 3 interest-free payments", cta: "SHOP THE TEES", cursor: "SHOP", alt: "Concrete wall with the KAFUR symbol sprayed on it and a yellow KAFUR poster", raise: "RAISE SHUTTER", lower: "LOWER SHUTTER", pull: "PULL" },
     interlude: { eyebrow: "KAFUR® — MANIFESTO", topRight: "BUENOS AIRES / ARG", line1: "FOR THOSE WHO", line2: "look", sr: "For those who look.", note: "240 grams. Oversized cut. Original graphics. Made in Buenos Aires.", scroll: "SCROLL" },
     dropLookbook: { eyebrow: "DROP 001 — LOOKBOOK", title: "FOUR TEES.", emphasis: "Zero filler.", note: "The first run hit the street. See how it falls.", meta: "240 G · OVERSIZED · BS AS", look: "LOOK", pick: "PICK", cta: "PICK YOUR TEE", ctaNote: "4 PIECES · LIMITED RUN", cursor: "VIEW" },
     taglines: { observation: "The look that arrives first.", eyes: "The one that holds the void.", afterimage: "The one that stays after you leave.", divine: "The one that gets it wrong on purpose." },
     quiz: { eyebrow: "03.5 — GAZE TEST", title: "WHAT'S YOUR", emphasis: "WAY OF LOOKING?", intro: "Two questions. Four pieces. No right answer.", q1: "YOU WALK INTO A ROOM FULL OF PEOPLE.", q1a: "YOU LOOK AT EVERYTHING FIRST.", q1b: "YOU WALK IN LIKE IT'S ALREADY YOURS.", q2: "SOMEONE IS ABOUT TO TAKE YOUR PHOTO. WHAT DO YOU LEAVE?", q2a: "AN IMAGE THAT STAYS.", q2b: "A WEIRD GESTURE, BUT A TRUE ONE.", step: "QUESTION", resultLabel: "YOUR PIECE IS", cta: "BUY MY PIECE", retry: "TRY AGAIN" },
-    live: { now: "NOW", dismiss: "Dismiss notice", items: [
-      { text: "Sofía from Palermo just took AFTERIMAGE.", meta: "SIZE M · 2 MIN AGO", product: 3 },
-      { text: "Someone in Almagro picked DIVINE ERROR.", meta: "SIZE L · 5 MIN AGO", product: 4 },
-      { text: "OBSERVATION just shipped to Caballito.", meta: "SIZE XL · 8 MIN AGO", product: 1 },
-      { text: "ALL EYES ON NOTHING is on its way to Rosario.", meta: "SIZE M · 11 MIN AGO", product: 2 },
-    ] },
     transition: { home: "HOME", product: "PRODUCT" },
   },
 };

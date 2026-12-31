@@ -5,9 +5,8 @@ export type CurtainPhase = "idle" | "cover" | "reveal";
 
 /**
  * KAFUR — cortina de transición entre páginas.
- * Un póster amarillo sube desde abajo con el ojo KAFUR abriéndose, tapa el
- * cambio de página y se va hacia arriba con un parpadeo que revela la nueva
- * vista. Solo se anima si App la dispara; con reduced-motion ni se muestra
+ * Una persiana amarilla baja con el ojo KAFUR abriéndose, tapa el cambio de
+ * página y vuelve a subir con un parpadeo que revela la nueva vista. Solo se anima si App la dispara; con reduced-motion ni se muestra
  * (cambio instantáneo).
  */
 export default function PageCurtain({ phase, label }: { phase: CurtainPhase; label?: string }) {

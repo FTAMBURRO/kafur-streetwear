@@ -79,6 +79,13 @@ export const feedback = {
     tone({ freq: 1174, duration: 0.14, delay: 0.16, volume: 0.045, type: "triangle" });
     vibrate([10, 30, 10, 30, 24]);
   },
+  /** persiana: traqueteo de chapa corto y grave */
+  shutter() {
+    for (let step = 0; step < 9; step += 1) {
+      tone({ freq: step % 2 ? 96 : 132, duration: 0.05, delay: step * 0.085, volume: 0.03, type: "square" });
+    }
+    vibrate([10, 60, 10, 60, 10, 60, 22]);
+  },
   /** error: código inválido */
   deny() {
     tone({ freq: 180, duration: 0.16, volume: 0.05, type: "sawtooth" });

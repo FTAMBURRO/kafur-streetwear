@@ -1,18 +1,77 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../i18n";
+import { feedback } from "../../feedback";
+import Shutter from "../shutter/Shutter";
+import WallLight from "./WallLight";
 import "./wall-hero.css";
 
 /**
  * KAFUR — hero principal "El muro".
- * La imagen del muro con el símbolo pintado y el póster amarillo se muestra
- * tal cual, a pantalla completa, sin filtros ni capas encima. Debajo, una
- * base negra con el mensaje del drop y el botón directo a los productos.
+ * El local arranca con la persiana baja y el símbolo pintado en la chapa; sube
+ * sola y deja ver el muro con el póster amarillo. Un sol suave recorre la
+ * pared siguiendo al puntero, y la persiana se puede agarrar y tirar. Debajo, una base negra con el mensaje del drop
+ * y el botón directo a los productos.
  * El interludio amarillo sube por encima como una cortina (ver
  * brand-interlude.css) mientras el hero queda clavado.
  */
 export default function WallHero({ onShop }: { onShop: () => void }) {
   const { t } = useLanguage();
   const ctaRef = useRef<HTMLButtonElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [up, setUp] = useState(false);
+
+  const pulled = useRef(false);
+  const drag = useRef<{ y: number; from: number; last: number; at: number; speed: number } | null>(null);
+  const moved = useRef(false);
+
+  /** 1 = persiana baja, 0 = arriba. Los valores intermedios son el arrastre. */
+  const setDrop = (value: number) => stageRef.current?.style.setProperty("--drop", value.toFixed(4));
+  const settle = (nextUp: boolean) => {
+    setDrop(nextUp ? 0 : 1);
+    setUp(nextUp);
+  };
+
+  // La persiana sube sola una vez, salvo que ya la hayan agarrado.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!pulled.current) settle(true);
+    }, 750);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const onPullDown = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    pulled.current = true;
+    moved.current = false;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = { y: event.clientY, from: up ? 0 : 1, last: event.clientY, at: event.timeStamp, speed: 0 };
+  };
+  const onPullMove = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const state = drag.current;
+    const stage = stageRef.current;
+    if (!state || !stage) return;
+    const delta = event.clientY - state.y;
+    if (!moved.current && Math.abs(delta) < 5) return;
+    moved.current = true;
+    stage.classList.add("is-pulling");
+    const elapsed = Math.max(1, event.timeStamp - state.at);
+    state.speed = (event.clientY - state.last) / elapsed;
+    state.last = event.clientY;
+    state.at = event.timeStamp;
+    setDrop(Math.min(1, Math.max(0, state.from + delta / Math.max(1, stage.clientHeight))));
+  };
+  const onPullEnd = (event: React.PointerEvent<HTMLButtonElement>) => {
+    const state = drag.current;
+    const stage = stageRef.current;
+    drag.current = null;
+    if (!state || !stage || !moved.current) return;
+    stage.classList.remove("is-pulling");
+    const position = state.from + (state.last - state.y) / Math.max(1, stage.clientHeight);
+    // Un tirón rápido gana; si no, cae del lado más cercano.
+    const goesUp = Math.abs(state.speed) > 0.45 && event.type === "pointerup" ? state.speed < 0 : position < 0.5;
+    feedback.shutter();
+    settle(goesUp);
+  };
 
   // Botón magnético: sigue apenas al puntero y vuelve solo. Solo puntero fino.
   useEffect(() => {
@@ -67,7 +126,7 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
   return (
     <div className="wall-hero-pin">
       <section className="wall-hero" aria-labelledby="wall-hero-title">
-        <div className="wall-hero__stage">
+        <div className="wall-hero__stage" ref={stageRef} data-up={up}>
           <img
             className="wall-hero__img"
             src="/assets/kafur-wall.png"
@@ -75,7 +134,31 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
             fetchPriority="high"
             decoding="async"
           />
-          <div className="wall-hero__veil" aria-hidden="true" />
+          <WallLight src="/assets/kafur-wall.png" />
+          <Shutter className="shutter--hero" mark />
+          <div className="wall-hero__pull-track">
+            <button
+              type="button"
+              className="wall-hero__pull"
+              aria-pressed={up}
+              data-cursor={t.hero.pull}
+              onPointerDown={onPullDown}
+              onPointerMove={onPullMove}
+              onPointerUp={onPullEnd}
+              onPointerCancel={onPullEnd}
+              onClick={() => {
+                if (moved.current) {
+                  moved.current = false;
+                  return;
+                }
+                pulled.current = true;
+                feedback.shutter();
+                settle(!up);
+              }}
+            >
+              {up ? t.hero.lower : t.hero.raise}
+            </button>
+          </div>
           <div className="wall-hero__tags">
             <span className="wall-hero__tag wall-hero__tag--accent">
               <i aria-hidden="true" />

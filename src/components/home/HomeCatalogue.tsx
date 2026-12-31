@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { messages, type Language } from "../../i18n";
 import { useMagnetic } from "../motion/useMagnetic";
 import { useRevealRef } from "../motion/useReveal";
+import Shutter from "../shutter/Shutter";
 import "./home.css";
 
 export type CatalogueItem = {
@@ -36,6 +37,7 @@ function CataloguePiece({
   const es = language === "es";
   const t = messages[language];
   const articleRef = useRevealRef<HTMLElement>(index * 90);
+  const soldOut = SIZES.every((size) => remaining(piece.id, size) <= 0);
   const [added, setAdded] = useState<string | null>(null);
   const addedTimer = useRef(0);
 
@@ -141,6 +143,9 @@ function CataloguePiece({
         <span className="kaf-piece__quick">
           {es ? "VER PIEZA" : "VIEW PIECE"} <span aria-hidden="true">↗</span>
         </span>
+        <Shutter className={`shutter--piece ${soldOut ? "is-closed" : ""}`} mark={!soldOut}>
+          {soldOut ? <span className="shutter__sign">{es ? "SIN STOCK" : "SOLD OUT"}</span> : null}
+        </Shutter>
       </button>
       <div className="kaf-piece__row">
         <h3>{piece.name}</h3>

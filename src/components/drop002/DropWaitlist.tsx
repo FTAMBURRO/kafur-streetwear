@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../../i18n";
 import { feedback } from "../../feedback";
 import { joinWaitlist } from "../../api";
+import KafEye from "../mark/KafEye";
+import Shutter from "../shutter/Shutter";
 import "./drop002.css";
 
 /** Fecha del próximo drop (Buenos Aires, UTC-3). Si pasa, la lista queda cerrada. */
@@ -44,6 +46,7 @@ function DropWaitlist() {
   const [joined, setJoined] = useState(stored.joined);
   const [position, setPosition] = useState<number | null>(stored.position);
   const [sending, setSending] = useState(false);
+  const [peeking, setPeeking] = useState(false);
   const [error, setError] = useState<"email" | "net" | null>(null);
 
   const pad = useMemo(() => (value: number) => String(value).padStart(2, "0"), []);
@@ -68,6 +71,7 @@ function DropWaitlist() {
     window.localStorage.setItem("kafur-drop002", JSON.stringify({ position: result.position }));
     setPosition(result.position);
     setJoined(true);
+    feedback.shutter();
     feedback.success();
   };
 
@@ -79,6 +83,15 @@ function DropWaitlist() {
   ];
 
   return (
+    <>
+    {/* El local del próximo drop: cerrado. Se entreabre al escribir el correo
+        y se levanta cuando ya estás en la lista. */}
+    <div className="drop002__gate" aria-hidden="true">
+      <KafEye />
+      <Shutter className={`shutter--gate ${peeking ? "is-peeking" : ""}`} up={joined || !open}>
+        <span className="shutter__number">002</span>
+      </Shutter>
+    </div>
     <section className="drop002" aria-label={t.drop002.eyebrow}>
       <div className="drop002__head">
         <span className="drop002__eyebrow">
@@ -126,6 +139,8 @@ function DropWaitlist() {
                 autoComplete="email"
                 placeholder={t.drop002.placeholder}
                 value={email}
+                onFocus={() => setPeeking(true)}
+                onBlur={() => setPeeking(false)}
                 onChange={(event) => {
                   setEmail(event.target.value);
                   if (error) setError(null);
@@ -145,6 +160,7 @@ function DropWaitlist() {
         <small>{t.drop002.queueNote}</small>
       </div>
     </section>
+    </>
   );
 }
 
