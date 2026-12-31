@@ -17,7 +17,7 @@
 }
 
 .mark3d__copy > span {
-  font: 400 9px/1 var(--mono);
+  font: 400 max(9px, var(--micro))/1 var(--mono);
   color: var(--grey);
   letter-spacing: 0.08em;
 }
@@ -38,7 +38,7 @@
 }
 
 .mark3d__copy small {
-  font: 400 9px/1.5 var(--mono);
+  font: 400 max(9px, var(--micro))/1.5 var(--mono);
   color: var(--grey);
   letter-spacing: 0.06em;
 }
@@ -76,7 +76,7 @@
   background: rgba(17, 17, 16, 0.72);
   color: var(--paper);
   cursor: pointer;
-  font: 500 10px/1 var(--mono);
+  font: 500 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.1em;
   transition: background 0.2s, color 0.2s;
 }

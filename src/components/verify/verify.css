@@ -17,7 +17,7 @@
 }
 
 .verify__copy > span {
-  font: 400 9px/1 var(--mono);
+  font: 400 max(9px, var(--micro))/1 var(--mono);
   color: var(--grey);
   letter-spacing: 0.08em;
 }
@@ -38,7 +38,7 @@
 }
 
 .verify__copy small {
-  font: 400 9px/1.5 var(--mono);
+  font: 400 max(9px, var(--micro))/1.5 var(--mono);
   color: var(--grey);
   letter-spacing: 0.06em;
 }
@@ -56,7 +56,7 @@
 }
 
 .verify__form label {
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.12em;
   color: var(--grey);
 }
@@ -118,7 +118,7 @@
   color: var(--grey);
   padding: 9px 14px;
   cursor: pointer;
-  font: 400 9px/1 var(--mono);
+  font: 400 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.06em;
 }
 
@@ -209,7 +209,7 @@
 }
 
 .verify__card span {
-  font: 400 10px/1.4 var(--mono);
+  font: 400 max(10px, var(--micro))/1.4 var(--mono);
   color: var(--grey);
 }
 

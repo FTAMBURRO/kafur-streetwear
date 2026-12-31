@@ -1,5 +1,5 @@
 /**
- * API de KAFUR — lista de espera DROP 002 + verificador de autenticidad.
+ * API de KAFUR — lista de espera DROP 002 + verificador + pedidos (orders.mjs).
  *
  * Sin dependencias: un handler `(req, res) => boolean` que se monta como
  * middleware de Vite (dev/preview) y como servidor standalone (producción).
@@ -17,10 +17,18 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { handleOrders } from "./orders.mjs";
 
-const DATA_DIR = join(dirname(fileURLToPath(import.meta.url)), "data");
+// Claves locales: .env en la raíz del proyecto (nunca se sube al repo).
+try {
+  process.loadEnvFile(join(dirname(fileURLToPath(import.meta.url)), "..", ".env"));
+} catch {
+  /* sin .env: se usan las variables del entorno */
+}
+
+const DATA_DIR = process.env.KAFUR_DATA_DIR || join(dirname(fileURLToPath(import.meta.url)), "data");
 const WAITLIST_FILE = join(DATA_DIR, "waitlist.ndjson");
-const REGISTRY_FILE = join(DATA_DIR, "registry.json");
+const REGISTRY_FILE = join(dirname(fileURLToPath(import.meta.url)), "data", "registry.json");
 const VERIFY_LOG = join(DATA_DIR, "verify-log.ndjson");
 const OUTBOX_FILE = join(DATA_DIR, "outbox.ndjson");
 
@@ -45,13 +53,13 @@ function ensureData() {
   if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, limit = 4096) {
   return new Promise((resolve) => {
     let size = 0;
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 4096) {
+      if (size > limit) {
         resolve(null); // demasiado grande: corto
         req.destroy();
         return;
@@ -224,10 +232,13 @@ export async function handleApi(req, res) {
       await handleVerify(req, res, clientIp(req));
       return true;
     }
+    const tools = { send, readJsonBody, rateLimited, dispatchEmail, ip: clientIp(req) };
+    if (await handleOrders(req, res, new URL(req.url || "/", "http://localhost"), tools)) return true;
     send(res, 404, { ok: false, error: "not_found" });
     return true;
   } catch (error) {
-    send(res, 500, { ok: false, error: "server", detail: String(error) });
+    console.error("[api]", error);
+    send(res, 500, { ok: false, error: "server" });
     return true;
   }
 }

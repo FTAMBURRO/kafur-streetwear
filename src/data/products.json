@@ -1,0 +1,161 @@
+{
+  "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "shipping": {
+    "freeFrom": 100000,
+    "flat": null
+  },
+  "products": [
+    {
+      "id": 1,
+      "code": "KFR-001",
+      "price": 58000,
+      "swatch": "#ece9dc",
+      "stock": {
+        "S": 4,
+        "M": 6,
+        "L": 3,
+        "XL": 2
+      },
+      "es": {
+        "name": "OBSERVACIÓN",
+        "color": "MARFIL",
+        "tagline": "La mirada que llega primero.",
+        "description": "La primera observación del DROP 001. Gráfica original sobre algodón off white: la pieza que abre la serie y marca el tono de todo lo que viene."
+      },
+      "en": {
+        "name": "OBSERVATION",
+        "color": "OFF WHITE",
+        "tagline": "The look that arrives first.",
+        "description": "The first observation of DROP 001. Original graphic on off white cotton: the piece that opens the series and sets the tone for everything that follows."
+      },
+      "samplePhotos": [
+        {
+          "src": "/assets/drop001/look-white.jpg",
+          "at": "50% 30%"
+        },
+        {
+          "src": "/assets/drop001/look-white.jpg",
+          "at": "50% 36%",
+          "zoom": 1.9
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "code": "KFR-002",
+      "price": 62000,
+      "swatch": "#3a3835",
+      "stock": {
+        "S": 2,
+        "M": 4,
+        "L": 5,
+        "XL": 3
+      },
+      "es": {
+        "name": "TODOS MIRAN A LA NADA",
+        "color": "NEGRO LAVADO",
+        "tagline": "La que sostiene el vacío.",
+        "description": "Todos miran a la nada y la nada devuelve la mirada. Estampa sobre negro lavado, el color que ya llega con historias encima."
+      },
+      "en": {
+        "name": "ALL EYES ON NOTHING",
+        "color": "WASHED BLACK",
+        "tagline": "The one that holds the void.",
+        "description": "Everyone looks at nothing, and nothing looks back. Printed on washed black — a colour that already arrives with stories on it."
+      },
+      "samplePhotos": [
+        {
+          "src": "/assets/drop001/look-charcoal.jpg",
+          "at": "40% 32%"
+        },
+        {
+          "src": "/assets/drop001/look-charcoal.jpg",
+          "at": "36% 38%",
+          "zoom": 1.8
+        },
+        {
+          "src": "/assets/drop001/look-detail.jpg",
+          "at": "60% 50%"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "code": "KFR-003",
+      "price": 58000,
+      "swatch": "#ded7c7",
+      "stock": {
+        "S": 3,
+        "M": 2,
+        "L": 4,
+        "XL": 4
+      },
+      "es": {
+        "name": "POSIMAGEN",
+        "color": "HUESO",
+        "tagline": "La que queda cuando te vas.",
+        "description": "Lo que queda en los ojos cuando miraste algo por última vez. Posimagen impresa sobre algodón color hueso."
+      },
+      "en": {
+        "name": "AFTERIMAGE",
+        "color": "BONE",
+        "tagline": "The one that stays after you leave.",
+        "description": "What stays in your eyes after looking at something for the last time. An afterimage printed on bone cotton."
+      },
+      "samplePhotos": [
+        {
+          "src": "https://images.unsplash.com/photo-1657779650831-2e2b6d5fa314?auto=format&fit=crop&w=1000&q=88",
+          "at": "50% 40%"
+        },
+        {
+          "src": "https://images.unsplash.com/photo-1659522761084-79196b64abe4?auto=format&fit=crop&w=1000&q=88",
+          "at": "50% 40%"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "code": "KFR-004",
+      "price": 64000,
+      "swatch": "#111110",
+      "stock": {
+        "S": 5,
+        "M": 3,
+        "L": 2,
+        "XL": 1
+      },
+      "es": {
+        "name": "ERROR DIVINO",
+        "color": "NEGRO",
+        "tagline": "La que se equivoca a propósito.",
+        "description": "Un error que decidimos no corregir. La pieza más oscura del drop, negra sobre negra, para los que no vienen a encajar."
+      },
+      "en": {
+        "name": "DIVINE ERROR",
+        "color": "BLACK",
+        "tagline": "The one that gets it wrong on purpose.",
+        "description": "An error we decided not to fix. The darkest piece of the drop, black on black, for the ones who never came to fit in."
+      },
+      "samplePhotos": [
+        {
+          "src": "/assets/drop001/look-black.jpg",
+          "at": "48% 34%"
+        },
+        {
+          "src": "/assets/drop001/look-black.jpg",
+          "at": "46% 42%",
+          "zoom": 1.7
+        },
+        {
+          "src": "/assets/drop001/look-detail.jpg",
+          "at": "60% 50%"
+        }
+      ]
+    }
+  ]
+}

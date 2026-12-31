@@ -156,8 +156,21 @@ export default function WallLight({ src }: { src: string }) {
       const rect = host.getBoundingClientRect();
       pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
     };
-    const onLeave = () => {
+    const onLeave = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
       pointer = null;
+    };
+    // En el celular la luz se mueve al inclinarlo, como una linterna. En iPhone
+    // haría falta pedir permiso, así que ahí sigue la deriva del sol.
+    let restBeta: number | null = null;
+    const onTilt = (event: DeviceOrientationEvent) => {
+      if (event.gamma === null || event.beta === null) return;
+      restBeta ??= event.beta;
+      const lean = (value: number) => Math.max(-1, Math.min(1, value / 24));
+      pointer = {
+        x: size.x * (0.5 + 0.46 * lean(event.gamma)),
+        y: size.y * (0.42 + 0.36 * lean(event.beta - restBeta)),
+      };
     };
     const onLost = (event: Event) => {
       event.preventDefault();
@@ -188,6 +201,8 @@ export default function WallLight({ src }: { src: string }) {
     io.observe(host);
     host.addEventListener("pointermove", onMove, { passive: true });
     host.addEventListener("pointerleave", onLeave);
+    const tilts = window.matchMedia("(pointer: coarse)").matches;
+    if (tilts) window.addEventListener("deviceorientation", onTilt);
     canvas.addEventListener("webglcontextlost", onLost);
     document.addEventListener("visibilitychange", sync);
 
@@ -198,6 +213,7 @@ export default function WallLight({ src }: { src: string }) {
       io.disconnect();
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("deviceorientation", onTilt);
       canvas.removeEventListener("webglcontextlost", onLost);
       document.removeEventListener("visibilitychange", sync);
     };

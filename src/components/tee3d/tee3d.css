@@ -6,7 +6,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .tee3d canvas {
@@ -27,7 +27,7 @@
   padding: 5px 7px;
   background: var(--ink);
   color: var(--paper);
-  font: 400 8px/1 var(--mono);
+  font: 400 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.08em;
   pointer-events: none;
   opacity: 0.85;
@@ -51,17 +51,17 @@
   background: var(--paper);
   color: var(--ink);
   cursor: pointer;
-  font: 500 9px/1 var(--mono);
+  font: 500 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.1em;
 }
 
 .gallery-toggle button.is-active {
   background: var(--ink);
-  color: #d8ff45;
+  color: var(--accent);
 }
 
 .gallery-toggle button:focus-visible {
-  outline: 2px solid #d8ff45;
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 

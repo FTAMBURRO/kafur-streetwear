@@ -47,7 +47,7 @@ export default function MobileDock({
   }, [page]);
 
   const browsePage = page === "home" || page === "shop";
-  const eligible = page !== "cart" && page !== "product" && (browsePage || cartCount > 0);
+  const eligible = !["product", "checkout", "thanks"].includes(page) && (browsePage || cartCount > 0);
   const visible = !hidden && eligible && (browsePage ? scrolled : true);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 

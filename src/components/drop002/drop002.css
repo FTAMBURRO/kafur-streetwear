@@ -21,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font: 400 9px/1 var(--mono);
+  font: 400 max(9px, var(--micro))/1 var(--mono);
   color: var(--grey);
   letter-spacing: 0.08em;
 }
@@ -89,7 +89,7 @@
 }
 
 .drop002__count span {
-  font: 400 8px/1 var(--mono);
+  font: 400 max(8px, var(--micro))/1 var(--mono);
   color: var(--grey);
   letter-spacing: 0.14em;
 }
@@ -109,7 +109,7 @@
   padding: 8px 10px;
   border: 1px dashed var(--ink-soft);
   color: var(--grey);
-  font: 400 8px/1 var(--mono);
+  font: 400 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -137,7 +137,7 @@
 }
 
 .drop002__join label {
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.12em;
   color: var(--grey);
 }
@@ -213,7 +213,7 @@
 }
 
 .drop002__join small {
-  font: 400 8px/1.5 var(--mono);
+  font: 400 max(8px, var(--micro))/1.5 var(--mono);
   color: var(--grey);
   letter-spacing: 0.1em;
 }
@@ -234,7 +234,7 @@
 
 .drop002__error {
   margin: 0;
-  font: 500 10px/1.4 var(--mono);
+  font: 500 max(10px, var(--micro))/1.4 var(--mono);
   letter-spacing: 0.08em;
   color: #ff9b85;
 }

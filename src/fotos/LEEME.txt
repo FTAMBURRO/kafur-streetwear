@@ -1,0 +1,16 @@
+FOTOS DE LAS REMERAS
+
+Cada remera tiene su carpeta con el código: KFR-001, KFR-002, etc.
+Poné ahí las fotos y numeralas en el orden en que las querés ver:
+
+  KFR-001/1.jpg   la principal (frente)
+  KFR-001/2.jpg   espalda
+  KFR-001/3.jpg   detalle de la estampa
+
+- Verticales, de unos 1200 x 1600 píxeles. JPG, PNG o WEBP (no HEIC del iPhone).
+- Mientras la carpeta esté vacía, la web muestra fotos de muestra.
+
+SUMAR UNA QUINTA REMERA
+Abrí src/data/products.json, copiá el bloque de una remera, pegalo al final
+y cambiale id, code, precio, stock y textos. Los "4" y "cuatro" de la web se
+actualizan solos.

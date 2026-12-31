@@ -14,7 +14,7 @@
 }
 
 .lookbook__intro > span {
-  font: 400 9px/1 var(--mono);
+  font: 400 max(9px, var(--micro))/1 var(--mono);
   color: var(--grey);
 }
 
@@ -38,7 +38,7 @@
 }
 
 .lookbook__hint {
-  font: 400 9px/1 var(--mono);
+  font: 400 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--paper);
 }
@@ -100,7 +100,7 @@
   display: flex;
   justify-content: space-between;
   gap: 14px;
-  font: 400 8px/1.4 var(--mono);
+  font: 400 max(8px, var(--micro))/1.4 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--paper);
@@ -125,7 +125,7 @@
   background: rgba(17, 17, 16, 0.72);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(245, 242, 235, 0.25);
-  font: 500 10px/1 var(--mono);
+  font: 500 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -207,7 +207,7 @@
   padding: 12px 16px;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
-  font: 400 9px/1 var(--mono);
+  font: 400 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -253,7 +253,7 @@
 }
 
 .look-sheet__label {
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.1em;
   color: var(--grey);
   margin-top: 4px;
@@ -299,7 +299,7 @@
   border: 1px solid var(--ink);
   background: none;
   cursor: pointer;
-  font: 500 10px/1 var(--mono);
+  font: 500 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -331,7 +331,7 @@
 
   .look__meta {
     padding: 28px;
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .look__price {

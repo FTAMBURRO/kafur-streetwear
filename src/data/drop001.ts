@@ -31,7 +31,7 @@ export const drop001Looks: Drop001Look[] = [
     id: "look-white",
     eyebrow: { es: "DROP 001 — PRIMERA TANDA", en: "DROP 001 — FIRST RUN" },
     title: { es: "DROP 001", en: "DROP 001" },
-    description: { es: "CUATRO REMERAS. CERO RELLENO.", en: "FOUR TEES. ZERO FILLER." },
+    description: { es: "{COUNT} REMERAS. CERO RELLENO.", en: "{COUNT} TEES. ZERO FILLER." },
     image: "/assets/drop001/look-white.jpg",
     alt: {
       es: "Modelo con remera oversized blanca en una calle de Buenos Aires",
@@ -71,5 +71,5 @@ export const drop001Looks: Drop001Look[] = [
 export const drop001Closing = {
   eyebrow: { es: "DROP 001 / A LA VENTA", en: "DROP 001 / AVAILABLE NOW" },
   title: { es: "NO LO PIENSES TANTO.", en: "DON'T OVERTHINK IT." },
-  description: { es: "4 PIEZAS — HECHO EN BUENOS AIRES", en: "4 PIECES — MADE IN BUENOS AIRES" },
+  description: { es: "{n} PIEZAS — HECHO EN BUENOS AIRES", en: "{n} PIECES — MADE IN BUENOS AIRES" },
 } satisfies Record<string, LocalizedCopy>;

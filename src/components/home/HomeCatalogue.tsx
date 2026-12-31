@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { SIZES } from "../../catalogue";
 import { messages, type Language } from "../../i18n";
 import { useMagnetic } from "../motion/useMagnetic";
 import { useRevealRef } from "../motion/useReveal";
@@ -16,8 +17,6 @@ export type CatalogueItem = {
   image: string;
   alternate: string;
 };
-
-const SIZES = ["S", "M", "L", "XL"];
 
 function CataloguePiece({
   piece,

@@ -10,8 +10,8 @@ import "./tee3d.css";
  * LA REMERA EN 3D — visor WebGL de la pieza en la ficha de producto.
  *
  * - Silueta de remera generada por código: polígono (cuello, mangas,
- *   bajada) triangulado con ear-clipping y extruido; costura del cuello
- *   como banda aparte con profundidad mayor (rib).
+ *   bajada) triangulado con ear-clipping, subdividido e inflado como tela;
+ *   cuello, puños y ruedo quedan abiertos y el rib es una cinta aparte.
  * - Estampa procedural en el frente: canvas con el ojo KAFUR + código
  *   y nombre de la pieza; el color de la tela sale del `swatch` real.
  * - El filtro de lavado (original/vintage/sunFaded) tiñe la tela en vivo
@@ -54,15 +54,16 @@ varying vec3 vViewPos;
 void main() {
   vec3 n = normalize(vNormal);
   vec3 viewDir = normalize(-vViewPos);
-  if (dot(n, viewDir) < 0.0) n = -n;
-  vec3 lightDir = normalize(vec3(0.45, 0.75, 0.55));
+  if (!gl_FrontFacing) n = -n;
+  vec3 lightDir = normalize(vec3(-0.45, 0.6, 0.75));
   float diffuse = max(dot(n, lightDir), 0.0);
-  float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 2.4);
-  vec4 ink = texture2D(uMap, vUv);
-  vec3 fabric = uBase * (0.34 + 0.72 * diffuse);
-  vec3 print = ink.rgb * (0.55 + 0.62 * diffuse);
+  float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 3.0);
+  vec4 ink = gl_FrontFacing ? texture2D(uMap, vUv) : vec4(0.0);
+  vec3 fabric = uBase * (0.42 + 0.66 * diffuse);
+  vec3 print = ink.rgb * (0.55 + 0.5 * diffuse);
   vec3 color = mix(fabric, print, ink.a);
-  color += uRim * fresnel * 0.5;
+  color += uRim * fresnel * 0.16;
+  if (!gl_FrontFacing) color *= 0.45;
   // Grano de tejido: rompe el plano perfecto sin assets.
   float grain = fract(sin(dot(floor(vUv * 720.0), vec2(12.9898, 78.233))) * 43758.5453);
   color *= 0.965 + 0.05 * grain;
@@ -100,20 +101,19 @@ const OUTLINE: Pt[] = [
   [-0.15, 0.93],
 ];
 
-/** Banda del cuello: la curva del escote desplazada hacia arriba. */
-function collarBand(): Pt[] {
-  const neck: Pt[] = [
-    [0.17, 1.0],
-    [0.15, 0.93],
-    [0.08, 0.87],
-    [0.0, 0.85],
-    [-0.08, 0.87],
-    [-0.15, 0.93],
-    [-0.17, 1.0],
-  ];
-  const outer: Pt[] = neck.map(([x, y]) => [x, y + 0.055] as Pt);
-  return [...neck, ...outer.reverse()];
-}
+/** Escote de atrás: más alto que el de adelante, como en una remera real. */
+const BACK_NECK: Pt[] = [
+  [0.15, 0.985],
+  [0.08, 0.97],
+  [0.0, 0.965],
+  [-0.08, 0.97],
+  [-0.15, 0.985],
+];
+const NECK_START = 18;
+const BACK_OUTLINE: Pt[] = [...OUTLINE.slice(0, NECK_START), ...BACK_NECK];
+
+/** Bordes cosidos (hombros, mangas y costados). Cuello, puños y ruedo quedan abiertos. */
+const SEAMS = [0, 1, 3, 4, 5, 6, 10, 11, 12, 13, 15, 16].map((i) => [OUTLINE[i], OUTLINE[i + 1]] as const);
 
 const signedArea = (poly: Pt[]) => {
   let area = 0;
@@ -178,54 +178,123 @@ const toUV = (p: Pt): [number, number] => [
 /** UV "vacío" (esquina transparente del canvas) para dorado, costuras y cuello. */
 const EMPTY_UV: [number, number] = [0.02, 0.02];
 
-function extrude(gl: OGLRenderingContext, raw: Pt[], halfDepth: number, textured: boolean) {
-  const poly = signedArea(raw) < 0 ? [...raw].reverse() : raw;
-  const tris = earclip(poly);
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const uvs: number[] = [];
+/** Distancia suave a las costuras: ahí la tela se junta y el volumen es cero. */
+function seamDistance(x: number, y: number) {
+  const k = 0.045;
+  let sum = 0;
+  for (const [[ax, ay], [bx, by]] of SEAMS) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+    const d = Math.hypot(x - ax - u * dx, y - ay - u * dy);
+    if (d < 1e-6) return 0;
+    sum += Math.exp(-d / k);
+  }
+  return Math.max(0, -k * Math.log(sum));
+}
 
-  const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, uv: [number, number]) => {
-    positions.push(x, y, z);
-    normals.push(nx, ny, nz);
-    uvs.push(uv[0], uv[1]);
-  };
+/** Cuánto se infla la tela en cada punto, con pliegues que caen desde las axilas. */
+function puff(x: number, y: number, side: 1 | -1) {
+  const d = seamDistance(x, y);
+  const t = Math.min(1, d / 0.42);
+  const body = 0.24 * Math.sqrt(1 - (1 - t) * (1 - t));
+  const ax = Math.abs(x);
+  const low = Math.max(0, Math.min(1, (0.7 - y) / 1.5));
+  const folds =
+    Math.sin(ax * 13 + y * 5.5 + side * 1.3 + x * 2) * 0.02 * low +
+    Math.sin(x * 21 - y * 3 + side) * 0.009 * low +
+    Math.sin((ax + y) * 17) * 0.01 * Math.max(0, ax - 0.45);
+  return body + folds * Math.min(1, d / 0.12);
+}
 
-  // Frente (+z): la estampa vive acá.
-  for (let k = 0; k < tris.length; k += 3) {
-    for (const t of [tris[k], tris[k + 1], tris[k + 2]]) {
-      const p = poly[t];
-      vert(p[0], p[1], halfDepth, 0, 0, 1, textured ? toUV(p) : EMPTY_UV);
+/** Frente o espalda: triangula la silueta, la subdivide y le da volumen. */
+function sculpt(gl: OGLRenderingContext, outline: Pt[], side: 1 | -1) {
+  const poly = signedArea(outline) < 0 ? [...outline].reverse() : outline;
+  const points: Pt[] = [...poly];
+  let tris = earclip(poly);
+  for (let level = 0; level < 5; level += 1) {
+    const middles = new Map<number, number>();
+    const middle = (a: number, b: number) => {
+      const key = Math.min(a, b) * 65536 + Math.max(a, b);
+      let index = middles.get(key);
+      if (index === undefined) {
+        index = points.length;
+        points.push([(points[a][0] + points[b][0]) / 2, (points[a][1] + points[b][1]) / 2]);
+        middles.set(key, index);
+      }
+      return index;
+    };
+    const next: number[] = [];
+    for (let k = 0; k < tris.length; k += 3) {
+      const [a, b, c] = [tris[k], tris[k + 1], tris[k + 2]];
+      const ab = middle(a, b);
+      const bc = middle(b, c);
+      const ca = middle(c, a);
+      next.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
     }
-  }
-  // Dorado (-z): UV vacío, igual que las costuras.
-  for (let k = 0; k < tris.length; k += 3) {
-    for (const t of [tris[k + 2], tris[k + 1], tris[k]]) {
-      const p = poly[t];
-      vert(p[0], p[1], -halfDepth, 0, 0, -1, EMPTY_UV);
-    }
-  }
-  // Costuras: normal plana por arista (polígono CCW → afuera = (dy, -dx)).
-  for (let i = 0; i < poly.length; i += 1) {
-    const [x0, y0] = poly[i];
-    const [x1, y1] = poly[(i + 1) % poly.length];
-    const dx = x1 - x0;
-    const dy = y1 - y0;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = dy / len;
-    const ny = -dx / len;
-    vert(x0, y0, halfDepth, nx, ny, 0, EMPTY_UV);
-    vert(x1, y1, halfDepth, nx, ny, 0, EMPTY_UV);
-    vert(x1, y1, -halfDepth, nx, ny, 0, EMPTY_UV);
-    vert(x0, y0, halfDepth, nx, ny, 0, EMPTY_UV);
-    vert(x1, y1, -halfDepth, nx, ny, 0, EMPTY_UV);
-    vert(x0, y0, -halfDepth, nx, ny, 0, EMPTY_UV);
+    tris = next;
   }
 
+  const position = new Float32Array(points.length * 3);
+  const normal = new Float32Array(points.length * 3);
+  const uv = new Float32Array(points.length * 2);
+  const e = 0.012;
+  points.forEach(([x, y], i) => {
+    position.set([x, y, side * puff(x, y, side)], i * 3);
+    const nx = -(puff(x + e, y, side) - puff(x - e, y, side)) / (2 * e);
+    const ny = -(puff(x, y + e, side) - puff(x, y - e, side)) / (2 * e);
+    const len = Math.hypot(nx, ny, 1);
+    normal.set([nx / len, ny / len, side / len], i * 3);
+    uv.set(side > 0 ? toUV([x, y]) : EMPTY_UV, i * 2);
+  });
+  const index = new Uint16Array(tris.length);
+  for (let k = 0; k < tris.length; k += 3) {
+    index.set(side > 0 ? [tris[k], tris[k + 1], tris[k + 2]] : [tris[k], tris[k + 2], tris[k + 1]], k);
+  }
   return new Geometry(gl, {
-    position: { size: 3, data: new Float32Array(positions) },
-    normal: { size: 3, data: new Float32Array(normals) },
-    uv: { size: 2, data: new Float32Array(uvs) },
+    position: { size: 3, data: position },
+    normal: { size: 3, data: normal },
+    uv: { size: 2, data: uv },
+    index: { data: index },
+  });
+}
+
+/** Rib del cuello: una cinta que da toda la vuelta al escote. */
+function collarRing(gl: OGLRenderingContext) {
+  const front = [OUTLINE[17], ...OUTLINE.slice(18), OUTLINE[0]];
+  const back = [...BACK_NECK].reverse();
+  const base = [
+    ...front.map(([x, y]) => [x, y, puff(x, y, 1)]),
+    ...back.map(([x, y]) => [x, y, -puff(x, y, -1)]),
+  ];
+  // Suaviza la vuelta para que no se vean los tramos rectos.
+  let ring = base;
+  for (let pass = 0; pass < 2; pass += 1) {
+    ring = ring.flatMap((p, i) => {
+      const q = ring[(i + 1) % ring.length];
+      return [p.map((v, k) => v * 0.75 + q[k] * 0.25), p.map((v, k) => v * 0.25 + q[k] * 0.75)];
+    });
+  }
+  const position: number[] = [];
+  const normal: number[] = [];
+  const uv: number[] = [];
+  const at = (p: number[], top: boolean) => {
+    const len = Math.hypot(p[0], p[2]) || 1;
+    const out = [p[0] / len, p[2] / len];
+    const reach = top ? -0.012 : 0.022;
+    position.push(p[0] + out[0] * reach, p[1] + (top ? 0.045 : -0.022), p[2] + out[1] * reach);
+    normal.push(out[0] * 0.9, 0.43, out[1] * 0.9);
+    uv.push(...EMPTY_UV);
+  };
+  ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length];
+    at(p, false); at(p, true); at(q, false);
+    at(q, false); at(p, true); at(q, true);
+  });
+  return new Geometry(gl, {
+    position: { size: 3, data: new Float32Array(position) },
+    normal: { size: 3, data: new Float32Array(normal) },
+    uv: { size: 2, data: new Float32Array(uv) },
   });
 }
 
@@ -259,8 +328,8 @@ function buildGraphic(product: Product) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return canvas;
 
-  // Tinta según claridad de la tela: oscura en claras, acid en oscuras.
-  const ink = luminance(product.swatch) > 0.4 ? "#111110" : "#d8ff45";
+  // Tinta según claridad de la tela: oscura en claras, amarilla en oscuras.
+  const ink = luminance(product.swatch) > 0.4 ? "#111110" : "#f5df4d";
   ctx.fillStyle = ink;
   ctx.strokeStyle = ink;
   ctx.textAlign = "left";
@@ -419,16 +488,15 @@ function TeeViewer3D({ product, wash }: { product: Product; wash: Wash }) {
           value: new Texture(gl, { image: graphic, generateMipmaps: false, minFilter: gl.LINEAR }),
         },
         uBase: { value: new Color(...targetRef.current) },
-        uRim: { value: new Color("#d8ff45") },
+        uRim: { value: new Color("#f5df4d") },
       },
     });
 
     const group = new Transform();
     group.setParent(scene);
-    const tee = new Mesh(gl, { geometry: extrude(gl, OUTLINE, 0.15, true), program });
-    tee.setParent(group);
-    const collar = new Mesh(gl, { geometry: extrude(gl, collarBand(), 0.17, false), program });
-    collar.setParent(group);
+    for (const geometry of [sculpt(gl, OUTLINE, 1), sculpt(gl, BACK_OUTLINE, -1), collarRing(gl)]) {
+      new Mesh(gl, { geometry, program }).setParent(group);
+    }
 
     // --- resize: encuadre según aspecto (ficha mobile es retrato) ------
     const resize = () => {
@@ -445,7 +513,7 @@ function TeeViewer3D({ product, wash }: { product: Product; wash: Wash }) {
     resizeObserver.observe(stage);
 
     // --- arrastre + inercia --------------------------------------------
-    let rotY = 0.42;
+    let rotY = -0.45;
     let rotX = -0.06;
     let velY = 0;
     let velX = 0;

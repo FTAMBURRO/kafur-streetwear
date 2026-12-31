@@ -57,7 +57,7 @@
   gap: 8px;
   height: 28px;
   padding: 0 11px;
-  font: 600 8.5px/1 var(--mono);
+  font: 600 max(8.5px, var(--micro))/1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -108,7 +108,7 @@
   padding: 0 10px;
   background: rgba(10, 10, 9, 0.82);
   color: var(--paper);
-  font: 600 8px/1 var(--mono);
+  font: 600 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   pointer-events: none;
@@ -155,7 +155,7 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  font: 600 9px/1 var(--mono);
+  font: 600 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
@@ -199,7 +199,7 @@
 }
 
 .wall-hero__meta {
-  font: 500 9px/1.4 var(--mono);
+  font: 500 max(9px, var(--micro))/1.4 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(237, 233, 224, 0.62);
@@ -338,7 +338,7 @@
 
   .wall-hero__cta-label {
     padding: 0 16px 0 20px;
-    font-size: 10px;
+    font-size: max(10px, var(--micro));
   }
 
   .wall-hero__cta-arrow {
@@ -354,7 +354,7 @@
   .wall-hero__tag {
     height: 25px;
     padding: 0 8px;
-    font-size: 7.5px;
+    font-size: max(7.5px, var(--micro));
     letter-spacing: 0.1em;
   }
 

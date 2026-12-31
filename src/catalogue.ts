@@ -1,74 +1,66 @@
-import { useLanguage, type Language } from "./i18n";
+import { messages, type Language } from "./i18n";
+import store from "./data/products.json";
 
+/**
+ * Catálogo KAFUR. Todo lo que cambia (precio, stock, textos, cuántas remeras hay)
+ * vive en data/products.json. Las fotos se toman solas de src/fotos/<CÓDIGO>/:
+ * si la carpeta está vacía se usan las de muestra.
+ */
 export const photos = {
   campaign: "https://images.unsplash.com/photo-1635650804060-bb009bcb2ea5?auto=format&fit=crop&w=1600&q=88",
   about: "https://images.unsplash.com/photo-1705944910791-887c4ed535c8?auto=format&fit=crop&w=1400&q=88",
-  editorial: "https://images.unsplash.com/photo-1635650804483-2a77a8c9e728?auto=format&fit=crop&w=1400&q=88",
 };
+
+export type Photo = { src: string; at?: string; zoom?: number };
+type Copy = { name: string; color: string; tagline: string; description: string };
 
 export type Product = {
   id: number;
   code: string;
+  slug: string;
+  /** Nombre en inglés: lo usa la estampa del visor 3D. */
   name: string;
   price: number;
-  color: string;
   swatch: string;
-  cardColor: string;
-  cardFocus: string;
+  stock: Record<string, number>;
+  photos: Photo[];
   image: string;
   alternate: string;
+  copy: Record<Language, Copy>;
 };
 
-export const products: Product[] = [
-  {
-    id: 1,
-    code: "KFR-001",
-    name: "OBSERVATION",
-    price: 58000,
-    color: "OFF WHITE",
-    swatch: "#ece9dc",
-    cardColor: "#2f7d57",
-    cardFocus: "50% 32%",
-    image: "https://images.unsplash.com/photo-1615525694019-4a674aca7783?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1559697242-a465f2578a95?auto=format&fit=crop&w=1000&q=88",
-  },
-  {
-    id: 2,
-    code: "KFR-002",
-    name: "ALL EYES ON NOTHING",
-    price: 62000,
-    color: "WASHED BLACK",
-    swatch: "#3a3835",
-    cardColor: "#2b4cc0",
-    cardFocus: "50% 28%",
-    image: "https://images.unsplash.com/photo-1661110546797-d86cc72a2765?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1518590713842-629f89f09c9f?auto=format&fit=crop&w=1000&q=88",
-  },
-  {
-    id: 3,
-    code: "KFR-003",
-    name: "AFTERIMAGE",
-    price: 58000,
-    color: "BONE",
-    swatch: "#ded7c7",
-    cardColor: "#c23f7c",
-    cardFocus: "50% 30%",
-    image: "https://images.unsplash.com/photo-1657779650831-2e2b6d5fa314?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1659522761084-79196b64abe4?auto=format&fit=crop&w=1000&q=88",
-  },
-  {
-    id: 4,
-    code: "KFR-004",
-    name: "DIVINE ERROR",
-    price: 64000,
-    color: "BLACK",
-    swatch: "#111110",
-    cardColor: "#7a1f22",
-    cardFocus: "50% 26%",
-    image: "https://images.unsplash.com/photo-1778759335271-91d85dacaf96?auto=format&fit=crop&w=1000&q=88",
-    alternate: "https://images.unsplash.com/photo-1618453292507-4959ece6429e?auto=format&fit=crop&w=1000&q=88",
-  },
-];
+const ownPhotos = import.meta.glob("./fotos/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
+
+const photosOf = (code: string, sample: Photo[]): Photo[] => {
+  const own = Object.keys(ownPhotos)
+    .filter((path) => path.startsWith(`./fotos/${code}/`))
+    .sort((a, b) => a.localeCompare(b, "es", { numeric: true }))
+    .map((path) => ({ src: ownPhotos[path] }));
+  return own.length ? own : sample;
+};
+
+export const SIZES: string[] = store.sizes;
+
+export const products: Product[] = store.products.map((item) => {
+  const gallery = photosOf(item.code, item.samplePhotos);
+  return {
+    id: item.id,
+    code: item.code,
+    slug: item.code.toLowerCase(),
+    name: item.en.name,
+    price: item.price,
+    swatch: item.swatch,
+    stock: item.stock,
+    photos: gallery,
+    image: gallery[0]?.src ?? "/assets/kafur-logo.png",
+    alternate: (gallery[1] ?? gallery[0])?.src ?? "/assets/kafur-logo.png",
+    copy: { es: item.es, en: item.en },
+  };
+});
 
 export const money = (value: number, language: Language) =>
   new Intl.NumberFormat(language === "es" ? "es-AR" : "en-US", {
@@ -77,8 +69,10 @@ export const money = (value: number, language: Language) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-export const productName = (id: number, t: ReturnType<typeof useLanguage>["t"]) =>
-  [t.productNames.observation, t.productNames.eyes, t.productNames.afterimage, t.productNames.divine][id - 1] ?? "";
+export const productCopy = (id: number, language: Language): Copy =>
+  (products.find((product) => product.id === id) ?? products[0]).copy[language];
 
-export const productColor = (id: number, t: ReturnType<typeof useLanguage>["t"]) =>
-  [t.colors.offWhite, t.colors.washedBlack, t.colors.bone, t.colors.black][id - 1] ?? "";
+type T = (typeof messages)[Language];
+const languageOf = (t: T): Language => (t === messages.en ? "en" : "es");
+export const productName = (id: number, t: T) => productCopy(id, languageOf(t)).name;
+export const productColor = (id: number, t: T) => productCopy(id, languageOf(t)).color;

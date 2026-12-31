@@ -24,14 +24,14 @@
 }
 
 .drop-lookbook__eyebrow {
-  font: 600 9.5px/1 var(--mono);
+  font: 600 max(9.5px, var(--micro))/1 var(--mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent-ink);
 }
 
 .drop-lookbook__count {
-  font: 500 9.5px/1 var(--mono);
+  font: 500 max(9.5px, var(--micro))/1 var(--mono);
   letter-spacing: 0.12em;
   color: var(--grey);
 }
@@ -88,7 +88,7 @@
 }
 
 .drop-lookbook__sub span {
-  font: 600 8.5px/1 var(--mono);
+  font: 600 max(8.5px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   color: var(--grey);
   white-space: nowrap;
@@ -158,7 +158,7 @@
   padding: 7px 9px;
   background: var(--ink);
   color: var(--paper);
-  font: 600 8px/1 var(--mono);
+  font: 600 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -174,7 +174,7 @@
   padding: 0 11px;
   background: var(--accent);
   color: var(--ink);
-  font: 700 8px/1 var(--mono);
+  font: 700 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0;
@@ -215,7 +215,7 @@
 .drop-lookbook__kicker {
   display: inline-block;
   margin-top: clamp(18px, 3vh, 30px);
-  font: 600 9px/1.4 var(--mono);
+  font: 600 max(9px, var(--micro))/1.4 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent-ink);
@@ -247,7 +247,7 @@
 }
 
 .drop-lookbook__foot-note {
-  font: 600 9px/1.4 var(--mono);
+  font: 600 max(9px, var(--micro))/1.4 var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--grey);
@@ -413,7 +413,7 @@
   .drop-lookbook__kicker {
     margin-top: 0;
     align-self: end;
-    font-size: 8px;
+    font-size: max(8px, var(--micro));
   }
 
   .drop-lookbook__copy h3 {
@@ -438,7 +438,7 @@
 
   .drop-lookbook__cta > span:first-child {
     padding: 0 18px;
-    font-size: 10px;
+    font-size: max(10px, var(--micro));
   }
 
   .drop-lookbook__cta > span:last-child {

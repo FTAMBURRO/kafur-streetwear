@@ -89,7 +89,7 @@
   }
 
   .kaf-dock__copy small {
-    font: 400 7.5px/1 var(--mono);
+    font: 400 max(7.5px, var(--micro))/1 var(--mono);
     letter-spacing: 0.14em;
     color: var(--grey);
     white-space: nowrap;
@@ -114,7 +114,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font: 600 9px/1 var(--mono);
+    font: 600 max(9px, var(--micro))/1 var(--mono);
     letter-spacing: 0.12em;
     white-space: nowrap;
     cursor: pointer;
@@ -168,7 +168,7 @@
   .kaf-dock__cta {
     padding: 0 12px;
     gap: 6px;
-    font-size: 8.5px;
+    font-size: max(8.5px, var(--micro));
   }
 }
 

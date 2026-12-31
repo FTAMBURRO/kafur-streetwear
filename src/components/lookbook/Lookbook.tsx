@@ -1,34 +1,23 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../../i18n";
 import { feedback } from "../../feedback";
-import { money, productColor, productName, products, type Product } from "../../catalogue";
+import { money, SIZES, productColor, productCopy, productName, products, type Product } from "../../catalogue";
 import "./lookbook.css";
 
 type Hotspot = { x: number; y: number };
 
-/** Cada look: una foto full-bleed con puntos sobre la prenda (coords en % del contenedor). */
-const looks: { product: Product; image: string; hotspots: Hotspot[] }[] = [
-  {
-    product: products[0],
-    image: products[0].alternate,
-    hotspots: [{ x: 52, y: 58 }],
-  },
-  {
-    product: products[1],
-    image: products[1].image,
-    hotspots: [{ x: 50, y: 46 }],
-  },
-  {
-    product: products[2],
-    image: products[2].image,
-    hotspots: [{ x: 48, y: 55 }],
-  },
-  {
-    product: products[3],
-    image: products[3].image,
-    hotspots: [{ x: 55, y: 50 }],
-  },
-];
+/** Un look por remera. El punto va sobre la prenda (en % del contenedor). */
+const SPOTS: Record<string, Hotspot> = {
+  "KFR-001": { x: 50, y: 42 },
+  "KFR-002": { x: 40, y: 42 },
+  "KFR-003": { x: 48, y: 55 },
+  "KFR-004": { x: 48, y: 44 },
+};
+const looks: { product: Product; image: string; hotspots: Hotspot[] }[] = products.map((product) => ({
+  product,
+  image: product.image,
+  hotspots: [SPOTS[product.code] ?? { x: 50, y: 48 }],
+}));
 
 function Lookbook({
   addToBag,
@@ -75,7 +64,7 @@ function Lookbook({
           <img className="look__image" src={look.image} alt={t.product.alt.replace("{name}", productName(look.product.id, t))} />
           <div className="look__meta">
             <span>{t.lookbook.look} {String(index + 1).padStart(2, "0")} / {String(looks.length).padStart(2, "0")}</span>
-            <span>{t.lookbook.captionByCode[look.product.code]}</span>
+            <span>{t.lookbook.captionByCode[look.product.code] ?? productCopy(look.product.id, language).tagline}</span>
           </div>
           {look.hotspots.map((hotspot, spot) => (
             <button
@@ -114,7 +103,7 @@ function Lookbook({
               <p className="look-sheet__price">{money(sheetProduct.price, language)} · {t.product.cotton}</p>
               <span className="look-sheet__label">{t.lookbook.size}</span>
               <div className="look-sheet__sizes">
-                {["S", "M", "L", "XL"].map((item) => (
+                {SIZES.map((item) => (
                   <button
                     key={item}
                     type="button"

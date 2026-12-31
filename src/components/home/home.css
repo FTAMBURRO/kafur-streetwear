@@ -1,7 +1,7 @@
 /* KAFUR — home editorial. Sistema propio: póster + archivo, escopado a las secciones nuevas. */
 
 .kaf-eyebrow {
-  font: 500 9px/1.3 var(--mono);
+  font: 500 max(9px, var(--micro))/1.3 var(--mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -108,7 +108,7 @@
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   color: rgba(233, 229, 220, 0.9);
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
 }
 
@@ -209,7 +209,7 @@
 
 .kaf-runway__price {
   margin: 0;
-  font: 500 10px/1.5 var(--mono);
+  font: 500 max(10px, var(--micro))/1.5 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: rgba(233, 229, 220, 0.85);
@@ -221,7 +221,7 @@
 
 .kaf-runway__inst {
   margin: 4px 0 0;
-  font: 400 9px/1.5 var(--mono);
+  font: 400 max(9px, var(--micro))/1.5 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent);
@@ -237,7 +237,7 @@
   display: inline-flex;
   gap: 16px;
   align-items: center;
-  font: 600 10px/1 var(--mono);
+  font: 600 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -273,7 +273,7 @@
 }
 
 .kaf-runway__count {
-  font: 500 9px/1 var(--mono);
+  font: 500 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   color: rgba(233, 229, 220, 0.55);
   white-space: nowrap;
@@ -523,7 +523,7 @@
   flex: none;
   padding-left: 16px;
   border-left: 2px solid var(--accent);
-  font: 500 10px/1.6 var(--mono);
+  font: 500 max(10px, var(--micro))/1.6 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--grey);
@@ -629,7 +629,7 @@
   padding: 7px 9px;
   background: var(--ink);
   color: var(--paper);
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
 }
 
@@ -641,7 +641,7 @@
   padding: 7px 9px;
   background: var(--accent);
   color: var(--ink);
-  font: 600 8px/1 var(--mono);
+  font: 600 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.14em;
 }
 
@@ -658,7 +658,7 @@
   justify-content: space-between;
   align-items: center;
   text-align: left;
-  font: 600 10px/1 var(--mono);
+  font: 600 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   transform: translateY(101%);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -704,7 +704,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 16px;
-  font: 400 8.5px/1.5 var(--mono);
+  font: 400 max(8.5px, var(--micro))/1.5 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--grey);
@@ -875,7 +875,7 @@
   border-left: 2px solid var(--accent);
   background: rgba(10, 10, 9, 0.72);
   color: var(--paper);
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
 }
 
@@ -889,7 +889,7 @@
   background: var(--accent);
   color: var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
-  font: 600 8px/1 var(--mono);
+  font: 600 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   transform: rotate(2.5deg);
 }
@@ -1000,7 +1000,7 @@
 .kaf-shopall__pitch span {
   display: block;
   max-width: 470px;
-  font: 500 9px/1.7 var(--mono);
+  font: 500 max(9px, var(--micro))/1.7 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--grey);
@@ -1070,7 +1070,7 @@
   background: none;
   display: flex;
   gap: 26px;
-  font: 600 10px/1 var(--mono);
+  font: 600 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   cursor: pointer;
   transition:
@@ -1113,7 +1113,7 @@
   display: inline-flex;
   align-items: center;
   margin-top: 14px;
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
   color: var(--accent);
   animation: kaf-hint-nudge 2.6s ease-in-out infinite;
@@ -1167,7 +1167,7 @@
 }
 
 .kaf-piece__buy > span {
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.14em;
   color: var(--grey);
 }
@@ -1185,7 +1185,7 @@
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink);
-  font: 500 9px/1 var(--mono);
+  font: 500 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.06em;
   cursor: pointer;
   transition:
@@ -1209,7 +1209,7 @@
 
 .kaf-piece__sizes button small {
   margin-left: 4px;
-  font-size: 7px;
+  font-size: max(7px, var(--micro));
   color: var(--accent-ink);
 }
 
@@ -1311,7 +1311,7 @@
 .kaf-quiz__intro p {
   max-width: 380px;
   margin: clamp(18px, 2vw, 30px) 0 0;
-  font: 500 10px/1.6 var(--mono);
+  font: 500 max(10px, var(--micro))/1.6 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -1325,7 +1325,7 @@
 }
 
 .kaf-quiz__step {
-  font: 600 8px/1 var(--mono);
+  font: 600 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -1348,7 +1348,7 @@
   color: var(--ink);
   text-align: left;
   cursor: pointer;
-  font: 600 10px/1.45 var(--mono);
+  font: 600 max(10px, var(--micro))/1.45 var(--mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transition:
@@ -1364,7 +1364,7 @@
   border: 1px solid var(--ink);
   display: grid;
   place-items: center;
-  font: 600 10px/1 var(--mono);
+  font: 600 max(10px, var(--micro))/1 var(--mono);
 }
 
 .kaf-quiz__options button i {
@@ -1431,13 +1431,13 @@
   padding: 8px 10px;
   background: var(--ink);
   color: var(--paper);
-  font: 500 8px/1 var(--mono);
+  font: 500 max(8px, var(--micro))/1 var(--mono);
   letter-spacing: 0.16em;
 }
 
 .kaf-quiz__result-copy .kaf-eyebrow {
   display: block;
-  font: 600 9px/1 var(--mono);
+  font: 600 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -1474,7 +1474,7 @@
   padding: 7px 9px;
   background: var(--ink);
   color: var(--accent);
-  font: 600 8px/1.3 var(--mono);
+  font: 600 max(8px, var(--micro))/1.3 var(--mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -1496,7 +1496,7 @@
   display: inline-flex;
   align-items: center;
   gap: 26px;
-  font: 600 10px/1 var(--mono);
+  font: 600 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.14em;
   cursor: pointer;
   transition: background 0.22s, color 0.22s, border-color 0.22s;
@@ -1512,7 +1512,7 @@
   border-bottom: 1px solid var(--ink);
   background: none;
   padding: 0 0 4px;
-  font: 500 9px/1 var(--mono);
+  font: 500 max(9px, var(--micro))/1 var(--mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1588,11 +1588,11 @@
   }
 
   .kaf-runway__price {
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .kaf-runway__inst {
-    font-size: 8px;
+    font-size: max(8px, var(--micro));
   }
 
   .kaf-runway__view {
@@ -1600,7 +1600,7 @@
     height: 38px;
     padding: 0 14px;
     gap: 12px;
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .kaf-runway__controls {
@@ -1645,7 +1645,7 @@
     width: auto;
     max-width: 300px;
     margin: 0;
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .kaf-catalogue__swipe {
@@ -1653,7 +1653,7 @@
     align-items: center;
     gap: 10px;
     margin: 0 0 16px;
-    font: 500 8px/1 var(--mono);
+    font: 500 max(8px, var(--micro))/1 var(--mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--grey);
@@ -1736,7 +1736,7 @@
     margin-top: 34px;
     min-height: 62px;
     padding: 0 18px;
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .kaf-manifesto {
@@ -1824,7 +1824,7 @@
   }
 
   .kaf-shopall__pitch span {
-    font-size: 8px;
+    font-size: max(8px, var(--micro));
   }
 
   .kaf-shopall .kaf-seal {
@@ -1856,7 +1856,7 @@
 
   .kaf-runway__hint {
     margin-top: 10px;
-    font-size: 7px;
+    font-size: max(7px, var(--micro));
   }
 
   .kaf-runway__dots {
@@ -1903,7 +1903,7 @@
 
   .kaf-quiz__intro p {
     margin-top: 16px;
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .kaf-quiz__ask h3 {
@@ -1915,13 +1915,13 @@
     grid-template-columns: 34px 1fr auto;
     gap: 10px;
     padding: 14px 12px;
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .kaf-quiz__options button b {
     width: 26px;
     height: 26px;
-    font-size: 9px;
+    font-size: max(9px, var(--micro));
   }
 
   .kaf-quiz__options button:hover,
@@ -2011,5 +2011,11 @@
   .kaf-quiz__progress span,
   .kaf-catalogue__dots i {
     transition: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .kaf-piece__drop {
+    display: none;
   }
 }
