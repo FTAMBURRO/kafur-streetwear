@@ -292,9 +292,9 @@ function Mark3D() {
       part.setParent(scene);
       return part;
     };
-    makeMesh(eye.shell, "#e9e5dc", "#d8ff45");
-    makeMesh(eye.iris, "#12120f", "#d8ff45");
-    makeMesh(eye.pupil, "#12120f", "#d8ff45");
+    makeMesh(eye.shell, "#e9e5dc", "#f5df4d");
+    makeMesh(eye.iris, "#12120f", "#f5df4d");
+    makeMesh(eye.pupil, "#12120f", "#f5df4d");
 
     // --- resize ------------------------------------------------------------
     const resize = () => {

@@ -170,7 +170,7 @@
 
 .wall-hero__title {
   margin: 10px 0 0;
-  font: 400 clamp(34px, 3.7vw, 62px) / 0.92 var(--display);
+  font: 400 clamp(34px, 3.7vw, 62px) / 1 var(--display);
   letter-spacing: 0.008em;
   text-transform: uppercase;
   color: var(--paper);
@@ -183,7 +183,7 @@
   font-style: italic;
   font-weight: 400;
   font-size: 1.08em;
-  line-height: 0.9;
+  line-height: 1;
   letter-spacing: -0.015em;
   text-transform: none;
   color: var(--accent);
@@ -245,8 +245,10 @@
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.wall-hero__cta:hover::before {
+@media (hover: hover) and (pointer: fine) {
+  .wall-hero__cta:hover::before {
   transform: translate3d(0, 0, 0);
+}
 }
 
 .wall-hero__cta-label {
@@ -273,8 +275,10 @@
   transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.wall-hero__cta:hover .wall-hero__cta-arrow {
+@media (hover: hover) and (pointer: fine) {
+  .wall-hero__cta:hover .wall-hero__cta-arrow {
   transform: translate(2px, -2px);
+}
 }
 
 .wall-hero__cta:focus-visible {
@@ -313,7 +317,7 @@
   .wall-hero__title {
     margin-top: 8px;
     font-size: clamp(34px, 10.2vw, 56px);
-    line-height: 0.9;
+    line-height: 1;
   }
 
   .wall-hero__title em {

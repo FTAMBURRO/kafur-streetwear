@@ -5,6 +5,7 @@
     "L",
     "XL"
   ],
+  "chestCm": { "S": 54, "M": 57, "L": 60, "XL": 63 },
   "shipping": {
     "freeFrom": 100000,
     "flat": null

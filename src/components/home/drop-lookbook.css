@@ -38,7 +38,7 @@
 
 .drop-lookbook__title {
   margin: clamp(28px, 5vh, 56px) 0 0;
-  font: 400 clamp(54px, 10.6vw, 196px) / 0.84 var(--display);
+  font: 400 clamp(54px, 10.6vw, 196px) / 1 var(--display);
   letter-spacing: 0.004em;
   text-transform: uppercase;
 }
@@ -57,7 +57,7 @@
   font-style: italic;
   font-weight: 400;
   font-size: 1.02em;
-  line-height: 0.92;
+  line-height: 1;
   letter-spacing: -0.025em;
   text-transform: none;
   /* Resaltador amarillo Illuminating, como marcador sobre papel. */
@@ -147,8 +147,10 @@
   transform: scale(1.01);
 }
 
-.drop-lookbook__look:hover .drop-lookbook__media img {
+@media (hover: hover) and (pointer: fine) {
+  .drop-lookbook__look:hover .drop-lookbook__media img {
   transform: scale(1.06);
+}
 }
 
 .drop-lookbook__code {
@@ -184,10 +186,15 @@
     opacity 0.25s ease;
 }
 
-.drop-lookbook__media:hover .drop-lookbook__pick,
 .drop-lookbook__media:focus-visible .drop-lookbook__pick {
   opacity: 1;
   transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .drop-lookbook__media:hover .drop-lookbook__pick {
+  opacity: 1;
+  transform: none;
+}
 }
 
 .drop-lookbook__copy {
@@ -307,22 +314,30 @@
     color 0.25s ease;
 }
 
-.drop-lookbook__cta:hover {
+@media (hover: hover) and (pointer: fine) {
+  .drop-lookbook__cta:hover {
   transform: translate3d(var(--mx), calc(var(--my) - 2px), 0);
   box-shadow: 0 26px 46px -26px rgba(10, 10, 9, 0.55);
 }
+}
 
-.drop-lookbook__cta:hover::before {
+@media (hover: hover) and (pointer: fine) {
+  .drop-lookbook__cta:hover::before {
   transform: none;
 }
-
-.drop-lookbook__cta:hover > span:first-child {
-  color: var(--paper);
 }
 
-.drop-lookbook__cta:hover > span:last-child {
+@media (hover: hover) and (pointer: fine) {
+  .drop-lookbook__cta:hover > span:first-child {
+  color: var(--paper);
+}
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .drop-lookbook__cta:hover > span:last-child {
   color: var(--accent);
   transform: translate(2px, -2px);
+}
 }
 
 .drop-lookbook__cta:active {
@@ -347,7 +362,7 @@
   .drop-lookbook__title {
     margin-top: 26px;
     font-size: clamp(46px, 13vw, 96px);
-    line-height: 0.86;
+    line-height: 1;
   }
 
   .drop-lookbook__title em {
@@ -462,10 +477,14 @@
     transition: none;
   }
 
-  .drop-lookbook__cta,
+  .drop-lookbook__cta {
+    transform: none;
+  }
+@media (hover: hover) and (pointer: fine) {
   .drop-lookbook__cta:hover {
     transform: none;
   }
+}
 
   .drop-lookbook__media,
   .drop-lookbook__look.is-in .drop-lookbook__media img {

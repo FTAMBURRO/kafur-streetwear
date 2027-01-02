@@ -99,7 +99,7 @@ export default function ManifestoReveal({ language }: { language: Language }) {
           {es ? "MIRADA" : "GAZE"}
         </span>
         <div className="kaf-manifesto__top">
-          <span className="kaf-eyebrow">03 — {es ? "MANIFIESTO" : "MANIFESTO"}</span>
+          <span className="kaf-eyebrow">{es ? "MANIFIESTO" : "MANIFESTO"}</span>
           <span className="kaf-eyebrow">{copy.manifestoTopRight}</span>
         </div>
         <p className="kaf-manifesto__text" ref={textRef}>

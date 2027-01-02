@@ -21,9 +21,11 @@
 .lookbook__intro h1 {
   margin: 0;
   font-size: 15vw;
-  line-height: 0.86;
-  letter-spacing: -0.05em;
+  line-height: 1.04;
+  letter-spacing: .004em;
   text-transform: uppercase;
+  font-family: var(--display);
+  font-weight: 400;
 }
 
 .lookbook__intro h1 br + * {
@@ -104,7 +106,8 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--paper);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(rgba(10, 10, 9, 0.72), rgba(10, 10, 9, 0));
+  padding-bottom: 56px;
 }
 
 .look__meta span:last-child {
@@ -240,9 +243,11 @@
 .look-sheet__body h2 {
   margin: 0;
   font-size: 8vw;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  line-height: 1.04;
+  letter-spacing: .004em;
   text-transform: uppercase;
+  font-family: var(--display);
+  font-weight: 400;
 }
 
 .look-sheet__price {
@@ -314,7 +319,11 @@
 
   .lookbook__intro h1 {
     font-size: clamp(64px, 9vw, 132px);
-    line-height: 0.84;
+    line-height: 1.04;
+    font-family: var(--display);
+    font-weight: 400;
+    letter-spacing: .004em;
+    text-transform: uppercase;
   }
 
   .lookbook__intro p {
@@ -371,6 +380,11 @@
 
   .look-sheet__body h2 {
     font-size: 34px;
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: .004em;
+    text-transform: uppercase;
   }
 
   .look-sheet__body {

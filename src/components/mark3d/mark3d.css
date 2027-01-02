@@ -25,9 +25,11 @@
 .mark3d__copy h2 {
   margin: 0;
   font-size: 12vw;
-  line-height: 0.9;
-  letter-spacing: -0.05em;
+  line-height: 1.04;
+  letter-spacing: .004em;
   text-transform: uppercase;
+  font-family: var(--display);
+  font-weight: 400;
 }
 
 .mark3d__copy p {
@@ -81,10 +83,15 @@
   transition: background 0.2s, color 0.2s;
 }
 
-.mark3d__vr:hover,
 .mark3d__vr:focus-visible {
   background: var(--paper);
   color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mark3d__vr:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
 }
 
 /* DESKTOP: copy a la izquierda, escenario a la derecha */
@@ -100,6 +107,11 @@
 
   .mark3d__copy h2 {
     font-size: clamp(44px, 4.4vw, 72px);
+    font-family: var(--display);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: .004em;
+    text-transform: uppercase;
   }
 
   .mark3d__copy p {

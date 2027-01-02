@@ -38,7 +38,7 @@
 }
 
 .drop002__status.is-open {
-  background: #d8ff45;
+  background: var(--accent);
 }
 
 @keyframes drop002-wiggle {
@@ -49,14 +49,13 @@
 .drop002__head h2 {
   margin: 0;
   font-size: 13vw;
-  line-height: 0.88;
-  letter-spacing: -0.05em;
+  line-height: 1.04;
+  letter-spacing: .004em;
   text-transform: uppercase;
+  font-family: var(--display);
+  font-weight: 400;
 }
 
-.drop002__head h2 span:last-child {
-  font-style: italic;
-}
 
 .drop002__head p {
   margin: 0;
@@ -183,12 +182,12 @@
 }
 
 .drop002__field button:active {
-  background: #d8ff45;
+  background: var(--accent);
 }
 
 .drop002__done {
-  border: 1px solid #d8ff45;
-  color: #d8ff45;
+  border: 1px solid var(--accent);
+  color: var(--accent);
   padding: 20px 16px;
   display: flex;
   flex-direction: column;
@@ -256,7 +255,7 @@
   }
 
   .drop002__eyebrow { grid-area: eyebrow; }
-  .drop002__head h2 { grid-area: title; font-size: clamp(56px, 6.4vw, 96px); }
+  .drop002__head h2 { grid-area: title; font-size: clamp(56px, 6.4vw, 96px); font-family: var(--display); font-weight: 400; line-height: 1.04; letter-spacing: .004em; text-transform: uppercase; }
   .drop002__head p { grid-area: text; font-size: 14px; }
 
   .drop002__count {

@@ -215,12 +215,14 @@
     color 0.2s;
 }
 
-.button:hover,
+@media (hover: hover) and (pointer: fine) {
+  .button:hover,
 .button--inverse:hover {
   color: var(--ink);
 }
+}
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .button:not(:disabled):hover,
   .wall-hero__cta:hover,
   .kaf-catalogue__all:hover,

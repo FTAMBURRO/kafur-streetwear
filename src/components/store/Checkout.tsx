@@ -24,17 +24,41 @@ export function Checkout({ store, goShop }: { store: Store; goShop: () => void }
   const es = language === "es";
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [wrong, setWrong] = useState<Record<string, string>>({});
+
+  // El aviso va debajo del campo que falla y se va apenas lo corregís.
+  const problem = (field: HTMLInputElement | HTMLSelectElement) => {
+    if (field.validity.valid && (!field.required || field.value.trim())) return "";
+    if (!field.value.trim()) return field.name === "province" ? (es ? "Elegí tu provincia." : "Choose your province.") : es ? "Nos falta este dato." : "We need this one.";
+    return field.name === "email" ? (es ? "Revisá el correo, por ejemplo: ana@correo.com" : "Check the email, for example: ana@mail.com") : es ? "Revisá este dato." : "Check this one.";
+  };
+  const recheck = (event: React.FormEvent<HTMLFormElement>) => {
+    const field = event.target as HTMLInputElement;
+    if (wrong[field.name] && !problem(field)) setWrong(({ [field.name]: _, ...rest }) => rest);
+  };
+  const flags = (name: string) => ({ "aria-invalid": !!wrong[name], "aria-describedby": wrong[name] ? `co-${name}` : undefined });
+  const note = (name: string) => wrong[name] && <small id={`co-${name}`}>{wrong[name]}</small>;
 
   const input = (field: Field) => (
     <label key={field.name} className={`co-field ${field.half ? "is-half" : ""}`}>
       <span>{es ? field.es : field.en}</span>
-      <input name={field.name} type={field.type ?? "text"} autoComplete={field.autoComplete} inputMode={field.inputMode} required={!field.optional} maxLength={160} />
+      <input name={field.name} type={field.type ?? "text"} autoComplete={field.autoComplete} inputMode={field.inputMode} required={!field.optional} maxLength={160} {...flags(field.name)} />
+      {note(field.name)}
     </label>
   );
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (sending) return;
+    const form = event.currentTarget;
+    const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input[required], select[required]")];
+    const found = fields.filter((field) => problem(field));
+    setWrong(Object.fromEntries(found.map((field) => [field.name, problem(field)])));
+    if (found.length) {
+      feedback.deny();
+      found[0].focus();
+      return;
+    }
     const buyer = Object.fromEntries(new FormData(event.currentTarget));
     setSending(true);
     setError("");
@@ -79,7 +103,7 @@ export function Checkout({ store, goShop }: { store: Store; goShop: () => void }
     <main className="co">
       <h1>{es ? "Última" : "Last"} <em>{es ? "persiana." : "shutter."}</em></h1>
       <section className="co__bag" aria-label={t.cart.heading}><BagItems store={store} /></section>
-      <form className="co__form" onSubmit={submit}>
+      <form className="co__form" noValidate onSubmit={submit} onInput={recheck}>
         <fieldset disabled={sending}>
           <legend>{es ? "Quién compra" : "Your details"}</legend>
           {CONTACT.map(input)}
@@ -88,7 +112,8 @@ export function Checkout({ store, goShop }: { store: Store; goShop: () => void }
           <legend>{es ? "A dónde va" : "Where to"}</legend>
           {DELIVERY.map(input)}
           <label className="co-field"><span>{es ? "Provincia" : "Province"}</span>
-            <select name="province" required defaultValue="" autoComplete="address-level1"><option value="" disabled>{es ? "Elegí" : "Choose"}</option>{PROVINCES.map((item) => <option key={item}>{item}</option>)}</select>
+            <select name="province" {...flags("province")} required defaultValue="" autoComplete="address-level1"><option value="" disabled>{es ? "Elegí" : "Choose"}</option>{PROVINCES.map((item) => <option key={item}>{item}</option>)}</select>
+            {note("province")}
           </label>
           <label className="co-field"><span>{es ? "Algo que debamos saber (opcional)" : "Anything we should know (optional)"}</span><input name="notes" maxLength={300} /></label>
         </fieldset>

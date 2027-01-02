@@ -6,6 +6,7 @@ import Shutter from "../shutter/Shutter";
 import TeeViewer3D from "../tee3d/TeeViewer3D";
 import { photoStyle } from "./Shop";
 import SizeRow from "./SizeRow";
+import TeePlan from "./TeePlan";
 import { useStrip, type Store, type Wash } from "./useStore";
 
 const WASH_FILTER: Record<Wash, string> = {
@@ -151,7 +152,9 @@ export default function ProductDetail({
 
         {guideOpen && (
           <div className="pd__guide">
-            <p>{t.product.fit} · S 54 cm / M 57 cm / L 60 cm / XL 63 cm</p>
+            <TeePlan size={size} available={available} onPick={pick} />
+            <details className="pd__nomeasure">
+            <summary>{es ? "No tengo con qué medir" : "I can't measure one"}</summary>
             <span>{t.product.fitHeight}</span>
             <div className="pd__opts">
               {t.product.fitHeights.map((label, index) => (
@@ -168,6 +171,7 @@ export default function ProductDetail({
                 {available(suggested) > 0 ? `${t.product.fitApply} ${suggested} →` : es ? `TU TALLE ES ${suggested}, PERO NO QUEDA` : `YOU'RE ${suggested}, BUT IT'S GONE`}
               </button>
             )}
+            </details>
           </div>
         )}
 

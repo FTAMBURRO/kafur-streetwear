@@ -44,6 +44,8 @@ const photosOf = (code: string, sample: Photo[]): Photo[] => {
 };
 
 export const SIZES: string[] = store.sizes;
+/** Ancho de cada talle, de axila a axila, en centímetros. */
+export const MEASURES: Record<string, number> = store.chestCm;
 
 export const products: Product[] = store.products.map((item) => {
   const gallery = photosOf(item.code, item.samplePhotos);
