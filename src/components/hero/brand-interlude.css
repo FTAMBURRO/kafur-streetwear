@@ -168,6 +168,7 @@
 
   .brand-interlude__line--b {
     margin-left: 6vw;
+    margin-top: 0.1em;
     gap: 10px;
     font-size: clamp(88px, 27vw, 190px);
   }
