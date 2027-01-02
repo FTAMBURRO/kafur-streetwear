@@ -52,9 +52,18 @@
   bottom: 0;
   height: 12px;
   background: linear-gradient(180deg, #7d7b72, #2b2a26 45%, #11110f);
-  box-shadow:
-    0 3px 0 var(--shutter-light),
-    0 16px 46px 8px rgba(245, 223, 77, 0.5);
+  box-shadow: 0 3px 0 var(--shutter-light);
+}
+
+/* La luz que se escapa por abajo: un degradado, más liviano que una sombra. */
+.shutter__rail::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 3px);
+  height: 58px;
+  background: linear-gradient(180deg, rgba(245, 223, 77, 0.44), rgba(245, 223, 77, 0.2) 38%, rgba(245, 223, 77, 0.06) 72%, rgba(245, 223, 77, 0));
 }
 
 /* ---------------------------------------------------------------- portada */

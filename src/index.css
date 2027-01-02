@@ -440,4 +440,6 @@ html.kaf-cursor-on body input, html.kaf-cursor-on body textarea { cursor: text; 
 /* En el celular la textura de papel obligaba a recomponer toda la pantalla en cada cuadro. */
 @media (pointer: coarse) {
   body::after { display: none; }
+  /* Sombras difusas casi invisibles en pantalla chica, pero caras de dibujar. */
+  .wall-hero .wall-hero__cta, .drop-lookbook .drop-lookbook__cta, .app .kaf-dock, .kaf-shopall .kaf-seal { box-shadow: none; }
 }

@@ -40,9 +40,8 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(56% 66% at 80% 50%, rgba(245, 223, 77, 0.1), transparent 70%),
-    radial-gradient(46% 52% at 4% 98%, rgba(237, 233, 224, 0.05), transparent 70%);
+  /* Dos brillos suaves ya dibujados: calcularlos en vivo frenaba el scroll. */
+  background: url("/assets/runway-glow.png") center / 100% 100% no-repeat;
 }
 
 .kaf-runway__ghost {
