@@ -87,7 +87,7 @@ export default function WallLight({ src }: { src: string }) {
 
     let renderer: Renderer;
     try {
-      renderer = new Renderer({ canvas, alpha: false, antialias: false, dpr: Math.min(window.devicePixelRatio || 1, 1.5) });
+      renderer = new Renderer({ canvas, alpha: false, antialias: false, dpr: 1 });
     } catch {
       return;
     }
@@ -123,15 +123,37 @@ export default function WallLight({ src }: { src: string }) {
     let disposed = false;
     let pointer: { x: number; y: number } | null = null;
 
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    let skip = false;
+    let dirty = true;
+    let movingUntil = 0;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      // Tapada por el acercamiento al póster, no hay nada que dibujar.
+      if (canvas.style.opacity === "0") return;
+      // Media tasa: la luz es lenta y así queda aire para el scroll.
+      skip = !skip;
+      if (skip) return;
       const time = now / 1000;
       // Sin puntero, el sol deriva solo por la pared.
-      const goalX = pointer ? pointer.x : size.x * (0.52 + 0.3 * Math.sin(time * 0.28));
-      const goalY = pointer ? pointer.y : size.y * (0.42 + 0.16 * Math.cos(time * 0.21));
-      light.set(light.x + (goalX - light.x) * 0.07, light.y + (goalY - light.y) * 0.07);
-      program.uniforms.uTime.value = time % 10;
-      if (rail) program.uniforms.uEdge.value = rail.getBoundingClientRect().bottom - host.getBoundingClientRect().top;
+      const drift = coarse ? 0 : time;
+      const goalX = pointer ? pointer.x : size.x * (0.52 + 0.3 * Math.sin(drift * 0.28));
+      const goalY = pointer ? pointer.y : size.y * (0.42 + 0.16 * Math.cos(drift * 0.21));
+      // La persiana se mide solo mientras se mueve: medir obliga a recalcular la página.
+      const moving = dirty || now < movingUntil || host.classList.contains("is-pulling");
+      const edge = rail && moving ? rail.getBoundingClientRect().bottom - host.getBoundingClientRect().top : program.uniforms.uEdge.value;
+      const still = Math.abs(goalX - light.x) + Math.abs(goalY - light.y) < 1 && Math.abs(edge - program.uniforms.uEdge.value) < 0.5;
+      if (still && !moving) {
+        // En el celular, sin nada que cambie, el dibujo se apaga del todo.
+        if (coarse) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+        return;
+      }
+      dirty = false;
+      light.set(light.x + (goalX - light.x) * 0.14, light.y + (goalY - light.y) * 0.14);
+      program.uniforms.uEdge.value = edge;
       renderer.render({ scene: mesh });
     };
     const sync = () => {
@@ -142,11 +164,17 @@ export default function WallLight({ src }: { src: string }) {
         raf = 0;
       }
     };
+    const onShutter = () => {
+      movingUntil = performance.now() + 1700;
+      sync();
+    };
     const resize = () => {
       const width = Math.max(1, host.clientWidth);
       const height = Math.max(1, host.clientHeight);
       renderer.setSize(width, height);
       size.set(width, height);
+      dirty = true;
+      sync();
       // Igual que object-position en wall-hero.css.
       if (window.innerWidth <= 900) focus.set(0.46, 0.3);
       else focus.set(0.5, 0.28);
@@ -155,6 +183,7 @@ export default function WallLight({ src }: { src: string }) {
       if (event.pointerType === "touch") return;
       const rect = host.getBoundingClientRect();
       pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      sync();
     };
     const onLeave = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -171,6 +200,7 @@ export default function WallLight({ src }: { src: string }) {
         x: size.x * (0.5 + 0.46 * lean(event.gamma)),
         y: size.y * (0.42 + 0.36 * lean(event.beta - restBeta)),
       };
+      sync();
     };
     const onLost = (event: Event) => {
       event.preventDefault();
@@ -199,6 +229,8 @@ export default function WallLight({ src }: { src: string }) {
       sync();
     });
     io.observe(host);
+    host.addEventListener("transitionrun", onShutter);
+    host.addEventListener("pointerdown", onShutter);
     host.addEventListener("pointermove", onMove, { passive: true });
     host.addEventListener("pointerleave", onLeave);
     const tilts = window.matchMedia("(pointer: coarse)").matches;
@@ -211,6 +243,8 @@ export default function WallLight({ src }: { src: string }) {
       sync();
       ro.disconnect();
       io.disconnect();
+      host.removeEventListener("transitionrun", onShutter);
+      host.removeEventListener("pointerdown", onShutter);
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("deviceorientation", onTilt);

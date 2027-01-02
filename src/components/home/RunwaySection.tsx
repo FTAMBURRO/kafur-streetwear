@@ -38,7 +38,6 @@ const DESKTOP = {
   kx: [0.44, 0.7, 0.79, 0.855, 0.9, 0.935, 0.958],
   ky: [0.54, 0.54, 0.532, 0.526, 0.522, 0.518, 0.514],
   kh: [0.6, 0.7, 0.57, 0.46, 0.37, 0.3, 0.24],
-  kb: [8, 0, 0.8, 2, 3.6, 5.5, 8],
   ko: [0, 1, 0.95, 0.78, 0.56, 0.32, 0],
 };
 
@@ -46,7 +45,6 @@ const MOBILE = {
   kx: [0.5, 0.5, 0.585, 0.65, 0.7, 0.745, 0.78],
   ky: [0.54, 0.54, 0.53, 0.525, 0.52, 0.515, 0.51],
   kh: [0.38, 0.42, 0.37, 0.31, 0.25, 0.21, 0.17],
-  kb: [8, 0, 0.8, 2, 3.6, 5.5, 8],
   ko: [0, 1, 0.92, 0.72, 0.5, 0.3, 0],
 };
 
@@ -119,12 +117,6 @@ export default function RunwaySection({
         card.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
         card.style.zIndex = String(100 - Math.round(d * 10));
         card.style.opacity = mix(table.ko, k).toFixed(3);
-        if (reduced) {
-          card.style.filter = "none";
-        } else {
-          const blur = mix(table.kb, k) / Math.max(s, 0.001);
-          card.style.filter = blur < 0.25 ? "none" : `blur(${blur.toFixed(1)}px)`;
-        }
       });
       if (barRef.current) {
         barRef.current.style.transform = `scaleX(${(wrap(p, N) / N).toFixed(4)})`;
@@ -146,8 +138,10 @@ export default function RunwaySection({
       W = stage.clientWidth;
       H = stage.clientHeight;
       table = W <= 900 ? MOBILE : DESKTOP;
-      baseH = H;
-      baseW = H * 0.78;
+      // Las tarjetas nacen del tamaño en que se ven al frente: dibujarlas más
+      // grandes para después achicarlas era lo que más memoria gastaba.
+      baseH = H * table.kh[1];
+      baseW = baseH * 0.78;
       cards.forEach((card) => {
         card.style.width = `${baseW}px`;
         card.style.height = `${baseH}px`;
@@ -381,7 +375,7 @@ export default function RunwaySection({
               aria-label={`${piece.name} — ${piece.price}`}
               data-cursor={es ? "VER" : "VIEW"}
             >
-              <img src={piece.image} alt={piece.name} draggable={false} />
+              <img src={piece.image} alt={piece.name} decoding="async" draggable={false} />
               <span className="kaf-runway__code">{piece.code}</span>
             </button>
           ))}

@@ -121,12 +121,20 @@
   background: var(--image-surface);
   overflow: hidden;
   cursor: pointer;
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) 60ms;
 }
 
-.drop-lookbook__look.is-in .drop-lookbook__media {
-  clip-path: inset(0 0 0 0);
+/* La foto se destapa moviendo una tapa, que es más liviano que recortarla. */
+.drop-lookbook__media::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  background: var(--image-surface);
+  transition: transform 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) 60ms;
+  pointer-events: none;
+}
+
+.drop-lookbook__look.is-in .drop-lookbook__media::after {
+  transform: translateY(102%);
 }
 
 .drop-lookbook__look--b .drop-lookbook__media {
@@ -488,7 +496,10 @@
 
   .drop-lookbook__media,
   .drop-lookbook__look.is-in .drop-lookbook__media img {
-    clip-path: none;
     transform: none;
+  }
+
+  .drop-lookbook__media::after {
+    display: none;
   }
 }

@@ -11,9 +11,9 @@ export default function ScrollProgress() {
     const bar = barRef.current;
     if (!bar) return;
     let ticking = false;
+    let max = 0;
     const update = () => {
       ticking = false;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
       const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
       bar.style.transform = `scaleX(${progress.toFixed(4)})`;
     };
@@ -23,12 +23,19 @@ export default function ScrollProgress() {
         window.requestAnimationFrame(update);
       }
     };
-    update();
+    // El alto de la página se mide cuando cambia, no mientras se baja.
+    const measure = () => {
+      max = document.documentElement.scrollHeight - window.innerHeight;
+      onScroll();
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", measure);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", measure);
+      ro.disconnect();
     };
   }, []);
 

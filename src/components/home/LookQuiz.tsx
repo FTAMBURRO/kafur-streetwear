@@ -1,7 +1,18 @@
 import { useEffect, useState } from "react";
 import { messages, type Language } from "../../i18n";
-import type { CatalogueItem } from "./HomeCatalogue";
 import "./home.css";
+
+export type QuizItem = {
+  id: number;
+  code: string;
+  name: string;
+  tagline: string;
+  price: string;
+  installment: string;
+  color: string;
+  image: string;
+  alternate: string;
+};
 
 /**
  * TEST DE MIRADA: dos preguntas rápidas, cuatro resultados posibles.
@@ -19,7 +30,7 @@ export default function LookQuiz({
   onSelect,
 }: {
   language: Language;
-  items: CatalogueItem[];
+  items: QuizItem[];
   onSelect: (index: number) => void;
 }) {
   const copy = messages[language].quiz;

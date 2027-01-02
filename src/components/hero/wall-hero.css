@@ -45,7 +45,9 @@
   left: 0;
   max-width: none;
   transform-origin: 0 0;
-  visibility: hidden;
+  /* Invisible pero ya preparada, para que el primer movimiento no espere. */
+  opacity: 0;
+  pointer-events: none;
   will-change: transform;
 }
 
@@ -74,6 +76,7 @@
   background: var(--accent);
   opacity: 0;
   pointer-events: none;
+  will-change: opacity;
 }
 
 /* Etiquetas tipo sticker sobre las esquinas oscuras del muro. */
@@ -131,8 +134,6 @@
   background: rgba(10, 10, 9, 0.82);
   border: 1px solid rgba(237, 233, 224, 0.18);
   color: var(--paper);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
 .wall-hero__scroll {

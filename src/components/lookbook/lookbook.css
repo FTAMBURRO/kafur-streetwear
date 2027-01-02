@@ -126,7 +126,6 @@
   gap: 12px;
   padding: 12px 14px;
   background: rgba(17, 17, 16, 0.72);
-  backdrop-filter: blur(8px);
   border: 1px solid rgba(245, 242, 235, 0.25);
   font: 500 max(10px, var(--micro))/1 var(--mono);
   letter-spacing: 0.06em;

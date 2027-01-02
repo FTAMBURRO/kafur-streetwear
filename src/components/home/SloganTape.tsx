@@ -32,8 +32,8 @@ export default function SloganTape({ language }: { language: Language }) {
     let lastScroll = window.scrollY;
     let x = 0;
     let paused = false;
-    let inView = true;
-    let visible = true;
+    let inView = false;
+    let groupWidth = inner.scrollWidth / 2;
 
     const onEnter = () => {
       paused = true;
@@ -42,12 +42,13 @@ export default function SloganTape({ language }: { language: Language }) {
       paused = false;
     };
     const onVisibility = () => {
-      visible = document.visibilityState === "visible";
+      sync();
     };
 
     const io = new IntersectionObserver(
       (entries) => {
         inView = entries[0]?.isIntersecting ?? true;
+        sync();
       },
       { rootMargin: "80px 0px" },
     );
@@ -57,6 +58,24 @@ export default function SloganTape({ language }: { language: Language }) {
     root.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
 
+    // El ancho se mide solo cuando cambia, no en cada cuadro.
+    const ro = new ResizeObserver(() => {
+      groupWidth = inner.scrollWidth / 2;
+    });
+    ro.observe(inner);
+
+    const sync = () => {
+      const run = inView && document.visibilityState === "visible";
+      if (run && !raf) {
+        last = performance.now();
+        lastScroll = window.scrollY;
+        raf = window.requestAnimationFrame(frame);
+      }
+      if (!run && raf) {
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
     const frame = (now: number) => {
       const dt = Math.min(48, now - last) || 16;
       last = now;
@@ -65,10 +84,9 @@ export default function SloganTape({ language }: { language: Language }) {
       lastScroll = scrollY;
 
       const boost = Math.max(-0.34, Math.min(0.62, delta * 0.018));
-      const speed = paused || !inView || !visible ? 0 : 0.058 + boost;
+      const speed = paused ? 0 : 0.058 + boost;
       x -= speed * dt;
 
-      const groupWidth = inner.scrollWidth / 2;
       if (groupWidth > 0) {
         if (x <= -groupWidth) x += groupWidth;
         if (x > 0) x -= groupWidth;
@@ -76,11 +94,10 @@ export default function SloganTape({ language }: { language: Language }) {
       inner.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
       raf = window.requestAnimationFrame(frame);
     };
-    raf = window.requestAnimationFrame(frame);
-
     return () => {
       window.cancelAnimationFrame(raf);
       io.disconnect();
+      ro.disconnect();
       root.removeEventListener("pointerenter", onEnter);
       root.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);

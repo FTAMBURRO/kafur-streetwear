@@ -12,18 +12,17 @@ import Shop from "./components/store/Shop";
 import ProductDetail from "./components/store/ProductDetail";
 import { BagSheet } from "./components/store/Bag";
 import { Checkout, Thanks } from "./components/store/Checkout";
-import { useStore, type Store, type Wash } from "./components/store/useStore";
+import { useStore, type Wash } from "./components/store/useStore";
 import WallHero from "./components/hero/WallHero";
 import BrandInterlude from "./components/hero/BrandInterlude";
 import DropLookbook from "./components/home/DropLookbook";
 import RunwaySection, { type RunwayItem } from "./components/home/RunwaySection";
-import HomeCatalogue, { type CatalogueItem } from "./components/home/HomeCatalogue";
 import ManifestoReveal from "./components/home/ManifestoReveal";
 import SloganTape from "./components/home/SloganTape";
 import KafSeal from "./components/home/KafSeal";
 import MobileDock from "./components/home/MobileDock";
 import KafEye from "./components/mark/KafEye";
-import LookQuiz from "./components/home/LookQuiz";
+import LookQuiz, { type QuizItem } from "./components/home/LookQuiz";
 import PageCurtain, { type CurtainPhase } from "./components/motion/PageCurtain";
 import PlayCursor from "./components/motion/PlayCursor";
 import ScrollProgress from "./components/motion/ScrollProgress";
@@ -63,7 +62,7 @@ function Announcement() {
 function Brand({ inverse = false }: { inverse?: boolean }) {
   return (
     <div className={`brand ${inverse ? "brand--inverse" : ""}`} aria-label="KAFUR">
-      <img src="/assets/kafur-logo.png" alt="KAFUR" />
+      <img src="/assets/kafur-logo.webp" alt="KAFUR" />
     </div>
   );
 }
@@ -216,38 +215,6 @@ function SectionHeader({ number, title, side }: { number: string; title: string;
   );
 }
 
-function CampaignSection({ navigate }: { navigate: (page: Page) => void }) {
-  const { language, t } = useLanguage();
-  const mediaRef = useRevealRef<HTMLElement>(0);
-  const copyRef = useRevealRef<HTMLDivElement>(120);
-
-  return (
-    <section className="kaf-campaign">
-      <figure className="kaf-campaign__media" ref={mediaRef}>
-        <img src={photos.campaign} alt={t.home.campaignAlt2} />
-        <span className="kaf-campaign__sticker">{language === "es" ? "TANDA ÚNICA" : "ONE RUN"}</span>
-        <figcaption>{t.home.campaignLabel}</figcaption>
-      </figure>
-      <KafSeal className="kaf-campaign__seal" text={t.home.campaignSeal} label="KAFUR" center={<KafEye className="kaf-seal__eye" />} variant="outline" />
-      <div className="kaf-campaign__copy" ref={copyRef}>
-        <span className="kaf-eyebrow">{t.home.editorial}</span>
-        <h2>
-          {t.home.campaignTitle.split("\n").map((line, index) => (
-            <span key={line}>
-              {index > 0 && <br />}
-              {index > 0 ? <em>{line}</em> : line}
-            </span>
-          ))}
-        </h2>
-        <p>{t.home.campaignText}</p>
-        <Button inverse onClick={() => navigate("collections")}>
-          {t.home.viewCampaign}
-        </Button>
-      </div>
-    </section>
-  );
-}
-
 function ShopAllSection({ navigate }: { navigate: (page: Page) => void }) {
   const { language, t } = useLanguage();
   const titleRef = useRevealRef<HTMLHeadingElement>();
@@ -306,13 +273,9 @@ function IdentitySection({ navigate }: { navigate: (page: Page) => void }) {
 function Home({
   navigate,
   openProduct,
-  addToCart,
-  store,
 }: {
   navigate: (page: Page) => void;
   openProduct: (id: number) => void;
-  addToCart: (id: number, size: string, wash?: Wash, opts?: { openDrawer?: boolean }) => void;
-  store: Store;
 }) {
   const { language, t } = useLanguage();
   const runwayItems: RunwayItem[] = products.map((product) => ({
@@ -325,7 +288,7 @@ function Home({
     color: productColor(product.id, t),
     code: product.code,
   }));
-  const catalogueItems: CatalogueItem[] = products.map((product) => ({
+  const quizItems: QuizItem[] = products.map((product) => ({
     id: product.id,
     code: product.code,
     name: productName(product.id, t),
@@ -357,34 +320,20 @@ function Home({
       {/* Cinta amarilla: los lemas aceleran con el scroll. */}
       <SloganTape language={language} />
 
-      {/* 4 — Catálogo editorial: cuatro formas de mirar, con compra rápida. */}
-      <HomeCatalogue
-        language={language}
-        items={catalogueItems}
-        onSelect={(index) => openProduct(products[index].id)}
-        onAll={() => navigate("shop")}
-        onQuickAdd={(id, size) => addToCart(id, size, undefined, { openDrawer: false })}
-        remaining={store.remaining}
-        mySize={store.mySize}
-      />
-
-      {/* 5 — Manifiesto que se lee con el scroll. */}
+      {/* 4 — Manifiesto que se lee con el scroll. */}
       <ManifestoReveal language={language} />
 
-      {/* 6 — Test de mirada: dos preguntas, tu pieza. */}
+      {/* 5 — Test de mirada: dos preguntas, tu pieza. */}
       <LookQuiz
         language={language}
-        items={catalogueItems}
+        items={quizItems}
         onSelect={(index) => openProduct(products[index].id)}
       />
 
-      {/* 7 — Editorial de campaña. */}
-      <CampaignSection navigate={navigate} />
-
-      {/* 8 — Cierre: PONETELO. QUE SE NOTE. */}
+      {/* 6 — Cierre: PONETELO. QUE SE NOTE. */}
       <ShopAllSection navigate={navigate} />
 
-      {/* 9 — Identidad. */}
+      {/* 7 — Identidad. */}
       <IdentitySection navigate={navigate} />
 
       <DropWaitlist />
@@ -518,6 +467,16 @@ export default function App() {
     [],
   );
 
+  // Las animaciones que nadie ve se pausan: fuera de pantalla no gastan nada.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.target.classList.toggle("is-away", !entry.isIntersecting)),
+      { rootMargin: "120px 0px" },
+    );
+    document.querySelectorAll(".app > main > *, .app > footer, .announcement").forEach((node) => io.observe(node));
+    return () => io.disconnect();
+  }, [page, selectedId]);
+
   // Transición de página tipo cortina: tapa, cambia de vista arriba del todo
   // y se retira. Con reduced-motion es instantánea.
   const landRef = useRef(0);
@@ -628,7 +587,7 @@ export default function App() {
     }
   };
   const chooseFromDock = () => {
-    const selector = page === "home" ? ".kaf-catalogue" : ".st-street";
+    const selector = page === "home" ? ".kaf-runway" : ".st-street";
     const node = document.querySelector<HTMLElement>(selector);
     if (!node) {
       navigate("shop");
@@ -645,7 +604,7 @@ export default function App() {
           <Header page={page} cartCount={store.count} navigate={navigate} openCart={openBag} />
         </div>
         <ScrollProgress key={page} />
-        {page === "home" && <Home navigate={navigate} openProduct={openProduct} addToCart={addToCart} store={store} />}
+        {page === "home" && <Home navigate={navigate} openProduct={openProduct} />}
         {page === "shop" && <Shop store={store} openProduct={openProduct} />}
         {page === "product" && <ProductDetail key={selectedId} product={products.find((p) => p.id === selectedId) ?? products[0]} store={store} openProduct={openProduct} openBag={openBag} />}
         {page === "checkout" && <Checkout store={store} goShop={() => navigate("shop")} />}

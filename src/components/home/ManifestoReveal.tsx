@@ -1,11 +1,12 @@
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import { messages, type Language } from "../../i18n";
+import { trackSection } from "../motion/trackSection";
 import "./home.css";
 
 /**
  * Manifiesto que se lee al ritmo del scroll: el bloque queda clavado en
  * pantalla y las palabras pasan de gris a papel (las clave, en acento) con
- * un leve desenfoque que se disuelve. El progreso se interpola para que la
+ * un leve ascenso. El progreso se interpola para que la
  * lectura tenga inercia 60fps. La palabra fantasma del fondo acompaña el
  * scroll y la barra fina marca cuánto falta.
  */
@@ -30,7 +31,6 @@ export default function ManifestoReveal({ language }: { language: Language }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       spans.forEach((span) => {
         span.style.opacity = "1";
-        span.style.filter = "none";
         span.style.transform = "none";
       });
       if (stage) stage.style.setProperty("--p", "0.5");
@@ -38,6 +38,7 @@ export default function ManifestoReveal({ language }: { language: Language }) {
       return;
     }
 
+    const shown: number[] = [];
     let raf = 0;
     let current = 0;
     let target = 0;
@@ -47,15 +48,11 @@ export default function ManifestoReveal({ language }: { language: Language }) {
       spans.forEach((span, index) => {
         const start = (index / count) * 0.72;
         const value = Math.min(Math.max((progress - start) / 0.16, 0), 1);
+        if (shown[index] === value) return;
+        shown[index] = value;
         const eased = value * value * (3 - 2 * value);
         span.style.opacity = (0.12 + 0.88 * eased).toFixed(3);
-        if (eased > 0.985) {
-          span.style.filter = "none";
-          span.style.transform = "none";
-        } else {
-          span.style.filter = `blur(${((1 - eased) * 5.5).toFixed(2)}px)`;
-          span.style.transform = `translate3d(0, ${((1 - eased) * 0.22).toFixed(3)}em, 0)`;
-        }
+        span.style.transform = eased > 0.985 ? "none" : `translateY(${((1 - eased) * 0.22).toFixed(3)}em)`;
       });
       if (stage) stage.style.setProperty("--p", progress.toFixed(4));
       if (bar) bar.style.transform = `scaleX(${progress.toFixed(4)})`;
@@ -69,26 +66,19 @@ export default function ManifestoReveal({ language }: { language: Language }) {
       if (current !== target) raf = requestAnimationFrame(tick);
     };
 
-    const measure = () => {
-      const rect = section.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      target = Math.min(Math.max(-rect.top / Math.max(total, 1), 0), 1);
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-
-    // Primer cálculo sin animación desde 0 para no revelar de golpe al cargar.
-    const initialRect = section.getBoundingClientRect();
-    const initialTotal = initialRect.height - window.innerHeight;
-    current = Math.min(Math.max(-initialRect.top / Math.max(initialTotal, 1), 0), 1);
-    target = current;
-    apply(current);
-
-    window.addEventListener("scroll", measure, { passive: true });
-    window.addEventListener("resize", measure);
+    // La primera vez se pinta directo, para no revelar de golpe al cargar.
+    let first = true;
+    const untrack = trackSection(section, (progress) => {
+      target = progress;
+      if (first) {
+        first = false;
+        current = progress;
+        apply(progress);
+      } else if (!raf) raf = requestAnimationFrame(tick);
+    });
     return () => {
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", measure);
-      window.removeEventListener("resize", measure);
+      untrack();
     };
   }, [language]);
 

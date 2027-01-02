@@ -138,13 +138,13 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
         <div className="wall-hero__stage" ref={stageRef} data-up={up}>
           <img
             className="wall-hero__img"
-            src="/assets/kafur-wall.png"
+            src="/assets/kafur-wall.webp"
             alt={t.hero.alt}
             fetchPriority="high"
             decoding="async"
           />
-          <img className="wall-hero__zoom" src="/assets/kafur-wall.png" alt="" aria-hidden="true" decoding="async" />
-          <WallLight src="/assets/kafur-wall.png" />
+          <img className="wall-hero__zoom" src="/assets/kafur-wall.webp" alt="" aria-hidden="true" decoding="async" />
+          <WallLight src="/assets/kafur-wall.webp" />
           <Shutter className="shutter--hero" mark />
           <div className="wall-hero__pull-track">
             <button

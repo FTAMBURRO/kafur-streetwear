@@ -42,7 +42,9 @@ export default function PlayCursor() {
       ringY += (targetY - ringY) * 0.16;
       dot.style.transform = `translate3d(${dotX.toFixed(2)}px, ${dotY.toFixed(2)}px, 0) translate(-50%, -50%)`;
       ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0) translate(-50%, -50%)`;
-      raf = window.requestAnimationFrame(tick);
+      // Quieto el puntero, quieto el trabajo.
+      const settled = Math.abs(targetX - ringX) < 0.1 && Math.abs(targetY - ringY) < 0.1;
+      raf = settled ? 0 : window.requestAnimationFrame(tick);
     };
 
     const onMove = (event: PointerEvent) => {
@@ -57,6 +59,7 @@ export default function PlayCursor() {
         ringY = targetY;
         setVisible(true);
       }
+      if (!raf) raf = window.requestAnimationFrame(tick);
     };
 
     const onOver = (event: PointerEvent) => {
@@ -83,7 +86,6 @@ export default function PlayCursor() {
       if (seen) setVisible(true);
     };
 
-    raf = window.requestAnimationFrame(tick);
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
     window.addEventListener("pointerdown", onDown);

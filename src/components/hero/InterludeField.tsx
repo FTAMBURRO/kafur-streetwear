@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { trackSection } from "../motion/trackSection";
 import { Mesh, Program, Renderer, Triangle, Vec2 } from "ogl";
 
 /**
@@ -109,7 +110,7 @@ export default function InterludeField() {
         canvas,
         alpha: true,
         antialias: false,
-        dpr: Math.min(window.devicePixelRatio || 1, 1.5),
+        dpr: 1,
       });
     } catch {
       canvas.style.display = "none";
@@ -140,6 +141,9 @@ export default function InterludeField() {
     const t0 = performance.now();
     const target = { x: -9999, y: -9999 };
     const pointer = { x: -9999, y: -9999 };
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    let skip = false;
+    let lastScroll = -1;
     let pointerInit = false;
     let raf = 0;
     let inView = true;
@@ -147,11 +151,6 @@ export default function InterludeField() {
 
     const draw = (now: number) => {
       program.uniforms.uTime.value = reduced ? 7.5 : (now - t0) / 1000;
-      if (section) {
-        const rect = section.getBoundingClientRect();
-        const scrollable = Math.max(rect.height - window.innerHeight, 1);
-        program.uniforms.uProgress.value = Math.min(Math.max(-rect.top / scrollable, 0), 1);
-      }
       if (!reduced) {
         pointer.x += (target.x - pointer.x) * 0.075;
         pointer.y += (target.y - pointer.y) * 0.075;
@@ -161,8 +160,13 @@ export default function InterludeField() {
     };
 
     const loop = (now: number) => {
-      draw(now);
       raf = requestAnimationFrame(loop);
+      skip = !skip;
+      if (skip) return;
+      // En el celular la trama se mueve solo con el dedo: quieta, no gasta.
+      if (coarse && window.scrollY === lastScroll) return;
+      lastScroll = window.scrollY;
+      draw(now);
     };
     const start = () => {
       if (reduced || raf) return;
@@ -178,7 +182,7 @@ export default function InterludeField() {
       const height = Math.max(1, host.clientHeight);
       renderer.setSize(width, height);
       size.set(width, height);
-      if (reduced) draw(performance.now());
+      draw(performance.now());
     };
 
     const onMove = (event: PointerEvent) => {
@@ -202,13 +206,17 @@ export default function InterludeField() {
       else stop();
     };
 
+    const untrack = section ? trackSection(section, (p) => (program.uniforms.uProgress.value = p)) : () => undefined;
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
     if (reduced) {
       draw(performance.now());
-      return () => ro.disconnect();
+      return () => {
+        ro.disconnect();
+        untrack();
+      };
     }
 
     const io = new IntersectionObserver(
@@ -227,6 +235,7 @@ export default function InterludeField() {
 
     return () => {
       stop();
+      untrack();
       ro.disconnect();
       io.disconnect();
       host.removeEventListener("pointermove", onMove);

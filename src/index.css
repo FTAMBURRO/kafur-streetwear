@@ -32,11 +32,11 @@ body::after {
   z-index: 45;
   pointer-events: none;
   opacity: 0.05;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
+  background-image: url("/assets/grain.png");
+  background-size: 128px 128px;
 }
 ::selection { background: var(--accent); color: var(--ink); }
-.header, footer, .wall-hero, .brand-interlude, .kaf-runway, .kaf-manifesto, .kaf-campaign, .drop002, .lookbook__intro, .look, .look-sheet, .mark3d, .kaf-dock, .pd__dock, .bag__foot { --grey: #9a958a; }
+.header, footer, .wall-hero, .brand-interlude, .kaf-runway, .kaf-manifesto, .drop002, .lookbook__intro, .look, .look-sheet, .mark3d, .kaf-dock, .pd__dock, .bag__foot { --grey: #9a958a; }
 html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; accent-color: var(--ink); scrollbar-color: var(--ink) var(--paper); }
 input, textarea { caret-color: var(--accent-ink); }
 button, a, select, summary { touch-action: manipulation; }
@@ -233,7 +233,6 @@ html.kaf-cursor-on body input, html.kaf-cursor-on body textarea { cursor: text; 
 
 /* ---------------------------------------------- CONVERSIÓN / MOBILE FIRST */
 
-.kaf-catalogue,
 .st-street {
   scroll-margin-top: calc(var(--stick-h) + 14px);
 }
@@ -431,7 +430,14 @@ html.kaf-cursor-on body input, html.kaf-cursor-on body textarea { cursor: text; 
 
 /* En pantallas táctiles todo lo que se toca mide al menos 44 px de alto. */
 @media (pointer: coarse), (max-width: 800px) {
-  .kaf-runway__view, .kaf-piece__sizes button, .verify__demo, .kaf-dock .kaf-dock__info { min-height: 44px; }
+  .kaf-runway__view, .verify__demo, .kaf-dock .kaf-dock__info { min-height: 44px; }
   .kaf-runway__dots button, .pd__bars button { height: 44px; }
   .kaf-runway__dots button { width: 32px; }
+}
+
+.is-away, .is-away *, .is-away *::before, .is-away *::after { animation-play-state: paused !important; }
+
+/* En el celular la textura de papel obligaba a recomponer toda la pantalla en cada cuadro. */
+@media (pointer: coarse) {
+  body::after { display: none; }
 }

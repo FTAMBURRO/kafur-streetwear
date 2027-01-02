@@ -19,7 +19,7 @@ export const drop001Looks: Drop001Look[] = [
     eyebrow: { es: "BUENOS AIRES / 2025", en: "BUENOS AIRES / 2025" },
     title: { es: "KAFUR®", en: "KAFUR®" },
     description: { es: "UNA MIRADA PROPIA.", en: "A POINT OF VIEW." },
-    image: "/assets/drop001/look-black.jpg",
+    image: "/assets/drop001/look-black.webp",
     alt: {
       es: "Modelo con remera oversized negra en arquitectura brutalista",
       en: "Model wearing an oversized black T-shirt in brutalist architecture",
@@ -32,7 +32,7 @@ export const drop001Looks: Drop001Look[] = [
     eyebrow: { es: "DROP 001 — PRIMERA TANDA", en: "DROP 001 — FIRST RUN" },
     title: { es: "DROP 001", en: "DROP 001" },
     description: { es: "{COUNT} REMERAS. CERO RELLENO.", en: "{COUNT} TEES. ZERO FILLER." },
-    image: "/assets/drop001/look-white.jpg",
+    image: "/assets/drop001/look-white.webp",
     alt: {
       es: "Modelo con remera oversized blanca en una calle de Buenos Aires",
       en: "Model wearing an oversized white T-shirt on a Buenos Aires street",
@@ -45,7 +45,7 @@ export const drop001Looks: Drop001Look[] = [
     eyebrow: { es: "PESO / FORMA / ACTITUD", en: "WEIGHT / SHAPE / ATTITUDE" },
     title: { es: "NO ES SOLO UNA REMERA.", en: "NOT JUST A T-SHIRT." },
     description: { es: "OVERSIZED. HECHA PARA OCUPAR LUGAR.", en: "OVERSIZED. MADE TO TAKE UP SPACE." },
-    image: "/assets/drop001/look-charcoal.jpg",
+    image: "/assets/drop001/look-charcoal.webp",
     alt: {
       es: "Modelo con remera oversized washed charcoal",
       en: "Model wearing a washed charcoal oversized T-shirt",
@@ -58,7 +58,7 @@ export const drop001Looks: Drop001Look[] = [
     eyebrow: { es: "DETALLE / ESTAMPA", en: "DETAIL / PRINT" },
     title: { es: "ARTE PARA LLEVAR PUESTO.", en: "ART YOU CAN WEAR." },
     description: { es: "240 GRAMOS. GRÁFICA ORIGINAL.", en: "240 GRAMS. ORIGINAL GRAPHIC." },
-    image: "/assets/drop001/look-detail.jpg",
+    image: "/assets/drop001/look-detail.webp",
     alt: {
       es: "Detalle de tela negra y estampa abstracta en marfil y rojo oscuro",
       en: "Detail of black fabric with an abstract ivory and dark-red print",

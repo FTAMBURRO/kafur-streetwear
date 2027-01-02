@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLanguage } from "../../i18n";
+import { trackSection } from "../motion/trackSection";
 import KafEye from "../mark/KafEye";
 import InterludeField from "./InterludeField";
 import "./brand-interlude.css";
@@ -22,27 +23,7 @@ export default function BrandInterlude() {
       return;
     }
 
-    let frame = 0;
-    const paint = () => {
-      frame = 0;
-      const rect = section.getBoundingClientRect();
-      const scrollable = Math.max(rect.height - window.innerHeight, 1);
-      // 0 cuando el panel queda clavado arriba, 1 cuando se suelta.
-      const p = Math.min(Math.max(-rect.top / scrollable, 0), 1);
-      section.style.setProperty("--p", p.toFixed(4));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-
-    paint();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+    return trackSection(section, (p) => section.style.setProperty("--p", p.toFixed(4)));
   }, []);
 
   return (

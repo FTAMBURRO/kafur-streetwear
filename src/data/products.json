@@ -36,11 +36,11 @@
       },
       "samplePhotos": [
         {
-          "src": "/assets/drop001/look-white.jpg",
+          "src": "/assets/drop001/look-white.webp",
           "at": "50% 30%"
         },
         {
-          "src": "/assets/drop001/look-white.jpg",
+          "src": "/assets/drop001/look-white.webp",
           "at": "50% 36%",
           "zoom": 1.9
         }
@@ -71,16 +71,16 @@
       },
       "samplePhotos": [
         {
-          "src": "/assets/drop001/look-charcoal.jpg",
+          "src": "/assets/drop001/look-charcoal.webp",
           "at": "40% 32%"
         },
         {
-          "src": "/assets/drop001/look-charcoal.jpg",
+          "src": "/assets/drop001/look-charcoal.webp",
           "at": "36% 38%",
           "zoom": 1.8
         },
         {
-          "src": "/assets/drop001/look-detail.jpg",
+          "src": "/assets/drop001/look-detail.webp",
           "at": "60% 50%"
         }
       ]
@@ -144,16 +144,16 @@
       },
       "samplePhotos": [
         {
-          "src": "/assets/drop001/look-black.jpg",
+          "src": "/assets/drop001/look-black.webp",
           "at": "48% 34%"
         },
         {
-          "src": "/assets/drop001/look-black.jpg",
+          "src": "/assets/drop001/look-black.webp",
           "at": "46% 42%",
           "zoom": 1.7
         },
         {
-          "src": "/assets/drop001/look-detail.jpg",
+          "src": "/assets/drop001/look-detail.webp",
           "at": "60% 50%"
         }
       ]

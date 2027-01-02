@@ -58,8 +58,8 @@ export const products: Product[] = store.products.map((item) => {
     swatch: item.swatch,
     stock: item.stock,
     photos: gallery,
-    image: gallery[0]?.src ?? "/assets/kafur-logo.png",
-    alternate: (gallery[1] ?? gallery[0])?.src ?? "/assets/kafur-logo.png",
+    image: gallery[0]?.src ?? "/assets/kafur-logo.webp",
+    alternate: (gallery[1] ?? gallery[0])?.src ?? "/assets/kafur-logo.webp",
     copy: { es: item.es, en: item.en },
   };
 });
