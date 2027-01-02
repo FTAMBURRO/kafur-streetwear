@@ -3,6 +3,7 @@ import { useLanguage } from "../../i18n";
 import { feedback } from "../../feedback";
 import Shutter from "../shutter/Shutter";
 import WallLight from "./WallLight";
+import { useWallZoom } from "./useWallZoom";
 import "./wall-hero.css";
 
 /**
@@ -11,6 +12,7 @@ import "./wall-hero.css";
  * sola y deja ver el muro con el póster amarillo. Un sol suave recorre la
  * pared siguiendo al puntero, y la persiana se puede agarrar y tirar. Debajo, una base negra con el mensaje del drop
  * y el botón directo a los productos.
+ * Al bajar, el scroll te acerca hasta el póster (ver useWallZoom).
  * El interludio amarillo sube por encima como una cortina (ver
  * brand-interlude.css) mientras el hero queda clavado.
  */
@@ -18,6 +20,7 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
   const { t } = useLanguage();
   const ctaRef = useRef<HTMLButtonElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const [up, setUp] = useState(false);
 
   const pulled = useRef(false);
@@ -30,6 +33,12 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
     setDrop(nextUp ? 0 : 1);
     setUp(nextUp);
   };
+
+  // Si bajás con la persiana cerrada, se levanta para dejarte pasar.
+  useWallZoom(heroRef, () => {
+    pulled.current = true;
+    settle(true);
+  });
 
   // La persiana sube sola una vez, salvo que ya la hayan agarrado.
   useEffect(() => {
@@ -125,7 +134,7 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
 
   return (
     <div className="wall-hero-pin">
-      <section className="wall-hero" aria-labelledby="wall-hero-title">
+      <section className="wall-hero" ref={heroRef} aria-labelledby="wall-hero-title">
         <div className="wall-hero__stage" ref={stageRef} data-up={up}>
           <img
             className="wall-hero__img"
@@ -134,6 +143,7 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
             fetchPriority="high"
             decoding="async"
           />
+          <img className="wall-hero__zoom" src="/assets/kafur-wall.png" alt="" aria-hidden="true" decoding="async" />
           <WallLight src="/assets/kafur-wall.png" />
           <Shutter className="shutter--hero" mark />
           <div className="wall-hero__pull-track">
@@ -172,6 +182,7 @@ export default function WallHero({ onShop }: { onShop: () => void }) {
           </span>
         </div>
 
+        <span className="wall-hero__yellow" aria-hidden="true" />
         <div className="wall-hero__dock">
           <div className="wall-hero__copy">
             <span className="wall-hero__eyebrow">{t.hero.eyebrow}</span>

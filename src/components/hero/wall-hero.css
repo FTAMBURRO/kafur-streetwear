@@ -3,7 +3,8 @@
 .wall-hero-pin {
   position: relative;
   z-index: 1;
-  height: 220svh;
+  /* 72svh de caminata hasta el póster (useWallZoom) + la cortina amarilla. */
+  height: 270svh;
   background: var(--ink);
 }
 
@@ -35,6 +36,44 @@
   object-fit: cover;
   object-position: 50% 28%;
   display: block;
+}
+
+/* La misma foto, medida por useWallZoom, para acercarse sin perder el recorte. */
+.wall-hero__zoom {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.wall-hero__stage .wall-hero__light {
+  transform-origin: 0 0;
+}
+
+.wall-hero__stage.is-entering {
+  --roll: 0px;
+  overflow: visible;
+}
+
+.wall-hero__stage.is-entering .wall-hero__light {
+  transition: none;
+}
+
+.wall-hero__stage.is-entering :is(.wall-hero__tags, .wall-hero__scroll, .wall-hero__pull) {
+  opacity: var(--chrome-fade, 1);
+  pointer-events: none;
+}
+
+.wall-hero__yellow {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Etiquetas tipo sticker sobre las esquinas oscuras del muro. */
