@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { money, productCopy, products, SIZES, type Photo, type Product } from "../../catalogue";
 import { feedback } from "../../feedback";
+import { compareText } from "../../fit";
 import { useLanguage, withCount } from "../../i18n";
 import Shutter from "../shutter/Shutter";
 import SizeRow from "./SizeRow";
+import TeePlan from "./TeePlan";
 import { useOpenOnScroll, useStrip, type Store } from "./useStore";
 
 export const photoStyle = (photo: Photo): React.CSSProperties => ({
@@ -88,6 +90,8 @@ function StoreFront({ product, index, store, onOpen }: { product: Product; index
 export default function Shop({ store, openProduct }: { store: Store; openProduct: (id: number) => void }) {
   const { language, t } = useLanguage();
   const es = language === "es";
+  const [measuring, setMeasuring] = useState(false);
+  const { mySize, myTee } = store;
 
   return (
     <main className="st-shop">
@@ -100,6 +104,17 @@ export default function Shop({ store, openProduct }: { store: Store; openProduct
         <span>{es ? "¿QUÉ TALLE USÁS?" : "YOUR SIZE?"}</span>
         <SizeRow value={store.mySize} onPick={(size) => store.setSize(store.mySize === size ? null : size)} label={es ? "Tu talle" : "Your size"} soldOut="" />
       </div>
+      <p className="st-fit">
+        {mySize && myTee !== null && !measuring ? <>{compareText(mySize, myTee, es)} </> : null}
+        <button type="button" aria-expanded={measuring} aria-controls="st-measure" onClick={() => setMeasuring(!measuring)}>
+          {measuring ? (es ? "Listo, cerrar" : "Done, close") : myTee !== null ? (es ? `Cambiar mi medida (${myTee} cm)` : `Change my width (${myTee} cm)`) : es ? "No sé: medir una remera mía" : "Not sure: measure a tee of mine"}
+        </button>
+      </p>
+      {measuring && (
+        <div className="st-measure pd__guide" id="st-measure">
+          <TeePlan size={mySize} mine={myTee} onMine={store.setMyTee} available={() => 1} onPick={store.setSize} />
+        </div>
+      )}
       <div className="st-street" data-count={products.length}>
         {products.map((product, index) => (
           <StoreFront key={product.id} product={product} index={index} store={store} onOpen={() => openProduct(product.id)} />

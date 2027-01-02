@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { money, productCopy, products, SIZES, type Product } from "../../catalogue";
 import { feedback } from "../../feedback";
+import { compareText } from "../../fit";
 import { useLanguage } from "../../i18n";
 import Shutter from "../shutter/Shutter";
 import TeeViewer3D from "../tee3d/TeeViewer3D";
@@ -150,9 +151,11 @@ export default function ProductDetail({
           {size && left > 0 && left <= 3 ? (es ? `${left === 1 ? "Queda 1" : `Quedan ${left}`} en ${size}.` : `${left} left in ${size}.`) : store.mySize && !size && !soldOut ? (es ? `De esta no queda ${store.mySize}. Probá con otro talle.` : `No ${store.mySize} left in this one. Try another size.`) : ""}
         </p>
 
+        {size && store.myTee !== null && !guideOpen && <p className="pd__fit">{compareText(size, store.myTee, es)}</p>}
+
         {guideOpen && (
           <div className="pd__guide">
-            <TeePlan size={size} available={available} onPick={pick} />
+            <TeePlan size={size} mine={store.myTee} onMine={store.setMyTee} available={available} onPick={pick} />
             <details className="pd__nomeasure">
             <summary>{es ? "No tengo con qué medir" : "I can't measure one"}</summary>
             <span>{t.product.fitHeight}</span>

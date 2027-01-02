@@ -365,6 +365,7 @@ function Home({
         onAll={() => navigate("shop")}
         onQuickAdd={(id, size) => addToCart(id, size, undefined, { openDrawer: false })}
         remaining={store.remaining}
+        mySize={store.mySize}
       />
 
       {/* 5 — Manifiesto que se lee con el scroll. */}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { products, SIZES } from "../../catalogue";
+import { TEE_MAX, TEE_MIN } from "../../fit";
 
 export type Wash = "original" | "vintage" | "sunFaded";
 export type CartItem = { id: number; size: string; quantity: number; wash?: Wash };
@@ -39,10 +40,16 @@ export function useStore() {
     const saved = read<string | null>("kafur-size", null);
     return saved && SIZES.includes(saved) ? saved : null;
   });
+  /** Ancho en cm de una remera propia, medida una vez en la guía de talles. */
+  const [myTee, setMyTee] = useState<number | null>(() => {
+    const saved = read<unknown>("kafur-tee", null);
+    return Number.isInteger(saved) && (saved as number) >= TEE_MIN && (saved as number) <= TEE_MAX ? (saved as number) : null;
+  });
   const [stock, setStock] = useState<Stock>(() => Object.fromEntries(products.map((p) => [p.id, p.stock])));
 
   useEffect(() => write("kafur-cart", cart), [cart]);
   useEffect(() => write("kafur-size", mySize), [mySize]);
+  useEffect(() => write("kafur-tee", myTee), [myTee]);
 
   const refreshStock = useCallback(async () => {
     try {
@@ -80,7 +87,7 @@ export function useStore() {
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.quantity * (products.find((p) => p.id === item.id)?.price ?? 0), 0);
 
-  return { cart, count, subtotal, add, update, clear: () => setCart([]), mySize, setSize, remaining, available, refreshStock };
+  return { cart, count, subtotal, add, update, clear: () => setCart([]), mySize, setSize, myTee, setMyTee, remaining, available, refreshStock };
 }
 export type Store = ReturnType<typeof useStore>;
 

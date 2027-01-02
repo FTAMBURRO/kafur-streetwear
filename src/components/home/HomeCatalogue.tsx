@@ -25,6 +25,7 @@ function CataloguePiece({
   onSelect,
   onQuickAdd,
   remaining,
+  mySize,
 }: {
   piece: CatalogueItem;
   index: number;
@@ -32,6 +33,7 @@ function CataloguePiece({
   onSelect: () => void;
   onQuickAdd: (id: number, size: string) => void;
   remaining: (id: number, size: string) => number;
+  mySize: string | null;
 }) {
   const es = language === "es";
   const t = messages[language];
@@ -158,7 +160,7 @@ function CataloguePiece({
         <b>{piece.installment}</b>
       </p>
       <div className="kaf-piece__buy" role="group" aria-label={`${t.product.quickAdd} ${piece.name}`}>
-        <span>{t.product.quickAddLabel}</span>
+        <span>{t.product.quickAddLabel}{mySize && <em> / {es ? "TU TALLE" : "YOUR SIZE"}: {mySize}{remaining(piece.id, mySize) <= 0 ? (es ? ", NO QUEDA" : ", NONE LEFT") : ""}</em>}</span>
         <div className="kaf-piece__sizes">
           {SIZES.map((size) => {
             const left = remaining(piece.id, size);
@@ -167,10 +169,10 @@ function CataloguePiece({
                 key={size}
                 type="button"
                 disabled={left <= 0}
-                className={left <= 0 ? "is-soldout" : added === size ? "is-added" : ""}
+                className={`${left <= 0 ? "is-soldout" : added === size ? "is-added" : ""} ${mySize === size ? "is-mine" : ""}`.trim()}
                 onClick={() => quickAdd(size)}
                 data-cursor={es ? "SUMAR" : "ADD"}
-                aria-label={`${es ? "Agregar" : "Add"} ${piece.name} — ${t.cart.size} ${size}`}
+                aria-label={`${es ? "Agregar" : "Add"} ${piece.name} — ${t.cart.size} ${size}${mySize === size ? (es ? ", tu talle" : ", your size") : ""}`}
               >
                 {added === size ? "✓" : size}
                 {left > 0 && left <= 3 && added !== size ? <small>×{left}</small> : null}
@@ -195,6 +197,7 @@ export default function HomeCatalogue({
   onAll,
   onQuickAdd,
   remaining,
+  mySize,
 }: {
   language: Language;
   items: CatalogueItem[];
@@ -202,6 +205,7 @@ export default function HomeCatalogue({
   onAll: () => void;
   onQuickAdd: (id: number, size: string) => void;
   remaining: (id: number, size: string) => number;
+  mySize: string | null;
 }) {
   const es = language === "es";
   const copy = messages[language].home;
@@ -278,6 +282,7 @@ export default function HomeCatalogue({
             onSelect={() => onSelect(index)}
             onQuickAdd={onQuickAdd}
             remaining={remaining}
+            mySize={mySize}
           />
         ))}
       </div>

@@ -1260,7 +1260,25 @@
   cursor: not-allowed;
 }
 
-.kaf-piece__sizes button.is-added {
+.kaf-piece__buy > span em {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+}
+
+.kaf-piece__sizes button.is-mine:not(.is-soldout) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--accent);
+  z-index: 1;
+}
+
+.kaf-piece__sizes button.is-mine:not(.is-soldout) small {
+  color: inherit;
+}
+
+.kaf-piece__sizes button.is-added,
+.kaf-piece__sizes button.is-mine.is-added {
   background: var(--accent);
   border-color: var(--ink);
   color: var(--ink);
